@@ -73,19 +73,22 @@ button:disabled{opacity:.6;cursor:default}
 .list li{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:14px 0;border-top:1px solid #a14a5e}
 .list .who{flex:1 1 200px;overflow-wrap:anywhere}
 .list .who b{display:block;font-size:19px}
+.list .who small{display:block}
 .list small{color:var(--soft);font-size:15px}
 .list .got{flex:1 1 210px}
 .list .got b{color:var(--sun);font-size:19px}
 .list button{min-height:44px;padding:0 16px;font-size:16px}
+#rec-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 #rec-tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .pick{display:flex;gap:4px;padding:4px;border-radius:10px;background:var(--deep)}
 .pick button{min-height:44px;padding:0 14px;font-size:16px;background:none;color:#fff}
 .pick button:hover{background:#7d2a40}
 .pick button[aria-pressed=true]{background:#fff;color:var(--dark)}
-.list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
-.list.grid li{align-content:flex-start;gap:8px;padding:18px;border:0;border-radius:12px;background:var(--deep)}
+.list.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.list.grid li{align-content:flex-start;gap:8px;padding:16px 14px;border:0;border-radius:12px;background:var(--deep)}
+.list.grid b,.list.grid small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list.grid br{display:none}
 .list.grid .who,.list.grid .got{flex:1 1 100%}
-.list.grid .got{margin-bottom:auto}
 .list.grid button{flex:1 1 auto;padding:0 6px}
 .list.grid button:first-of-type{flex-basis:100%}
 #rec-pages{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:24px}
@@ -156,6 +159,11 @@ footer{background:var(--deep)}
 #signs small{grid-column:1/-1;color:var(--soft);font-size:14px}
 #signs .on{background:var(--sun);color:var(--dark);border-radius:6px}
 #signs .on small{color:var(--dark)}
+@media(max-width:960px){
+  .list.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .list.grid li:last-child:nth-child(odd){grid-column:1/-1}
+  #rec-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:640px){
   header .wrap{gap:0}
   header button{padding:0 9px;font-size:15px}
@@ -163,7 +171,6 @@ footer{background:var(--deep)}
   .fan{max-width:290px;order:-1}
   #card>svg{max-width:230px}
   #deep article{grid-template-columns:minmax(0,1fr)}
-  .list.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .list.grid li{padding:14px 12px}
   .list.grid button{font-size:15px}
   #rec-pages{gap:2px}
@@ -214,9 +221,17 @@ footer{background:var(--deep)}
     <p class="lead">내가 저장한 기록만 보여요.</p>
     <label for="find">이름이나 직업으로 찾기</label>
     <input id="find" type="search">
+    <div id="rec-filters" hidden>
+      <div><label for="f-sort">정렬</label><select id="f-sort">
+        <option value="new">최근 저장순</option><option value="old">나이 많은순</option><option value="young">나이 적은순</option><option value="name">이름순</option></select></div>
+      <div><label for="f-job">직업</label><select id="f-job"></select></div>
+      <div><label for="f-age">나이대</label><select id="f-age"></select></div>
+      <div><label for="f-sign">별자리</label><select id="f-sign"></select></div>
+    </div>
     <div id="rec-tools" hidden>
       <div class="pick" role="group" aria-label="한 쪽에 볼 개수"><button type="button" data-size="5">5개씩</button><button type="button" data-size="10">10개씩</button></div>
       <div class="pick" role="group" aria-label="배열"><button type="button" data-shape="grid">바둑판</button><button type="button" data-shape="line">한 줄</button></div>
+      <button id="f-reset" class="line" type="button" hidden>필터 지우기</button>
     </div>
     <p id="rec-msg" class="msg" role="status"></p>
     <ul id="rec-list" class="list"></ul>
@@ -626,8 +641,9 @@ async function logout() {
   showWaiting(0);
   records = [];
   recView.page = 1;
-  $('rec-tools').hidden = true;
+  $('rec-tools').hidden = $('rec-filters').hidden = true;
   $('rec-pages').replaceChildren();
+  ['f-job', 'f-age', 'f-sign'].forEach(id => $(id).replaceChildren());
   drawDoor();
   $('form').reset();
   $('job').disabled = false;
@@ -824,8 +840,40 @@ async function loadRecords() {
   records = all;
   drawRecords();
 }
+function ageOf(r) { // 만 나이
+  const t = new Date();
+  const passed = t.getMonth() + 1 > r.month || (t.getMonth() + 1 === r.month && t.getDate() >= r.day);
+  return Math.max(0, t.getFullYear() - r.year - (passed ? 0 : 1));
+}
+const decadeOf = r => Math.min(10, Math.floor(ageOf(r) / 10)); // 10은 100세 이상
+const decadeName = n => n === 0 ? '10세 미만' : n === 10 ? '100세 이상' : `${n}0대`;
+const jobKey = r => r.job ? `j${r.job}` : 'none';
+// 저장한 기록에 있는 것만 개수와 함께 고를 수 있게 한다.
+function drawFilters() {
+  const fill = (id, keyOf, nameOf, order) => {
+    const count = new Map();
+    records.forEach(r => count.set(keyOf(r), (count.get(keyOf(r)) || 0) + 1));
+    const now = $(id).value;
+    $(id).replaceChildren(Object.assign(make('option', '전체'), { value: '' }), ...[...count].sort((a, b) => order(a[0], b[0]))
+      .map(([k, n]) => Object.assign(make('option', `${nameOf(k)} (${n})`), { value: k })));
+    $(id).value = count.has(id === 'f-age' ? Number(now) : now) && now !== '' ? now : '';
+  };
+  const signAt = name => SIGNS.findIndex(x => x[0] === name);
+  fill('f-job', jobKey, k => k === 'none' ? '직업 없음' : k.slice(1), (a, b) => (a === 'none') - (b === 'none') || a.localeCompare(b, 'ko'));
+  fill('f-age', decadeOf, decadeName, (a, b) => a - b);
+  fill('f-sign', r => SIGNS[signIndex(r.month, r.day)][0], k => `${k}자리`, (a, b) => signAt(a) - signAt(b));
+}
+$('f-sort').value = keepLocal.get('rec-sort') || 'new';
+if (!$('f-sort').value) $('f-sort').value = 'new';
+$('f-sort').addEventListener('change', () => keepLocal.set('rec-sort', $('f-sort').value));
+['f-sort', 'f-job', 'f-age', 'f-sign'].forEach(id => $(id).addEventListener('change', () => { recView.page = 1; drawRecords(); }));
+$('f-reset').addEventListener('click', () => {
+  ['f-job', 'f-age', 'f-sign'].forEach(id => { $(id).value = ''; });
+  recView.page = 1;
+  drawRecords();
+});
 const recView = { size: keepLocal.get('rec-size') === '10' ? 10 : 5, shape: keepLocal.get('rec-shape') === 'line' ? 'line' : 'grid', page: 1 };
-document.querySelectorAll('#rec-tools button').forEach(b => b.addEventListener('click', () => {
+document.querySelectorAll('.pick button').forEach(b => b.addEventListener('click', () => {
   if (b.dataset.size) {
     const first = (recView.page - 1) * recView.size; // 보던 기록이 있는 쪽에 머문다
     recView.size = Number(b.dataset.size);
@@ -855,13 +903,22 @@ function drawPages(pages) {
 }
 function drawRecords() {
   const q = $('find').value.trim().toLowerCase();
-  const hits = records.filter(r => `${r.name} ${r.job}`.toLowerCase().includes(q));
-  $('rec-msg').textContent = !records.length ? '아직 저장한 기록이 없어요.' : q ? `${records.length}개 중 ${hits.length}개` : `모두 ${records.length}개`;
+  drawFilters();
+  const [sort, job, decade, sign] = ['f-sort', 'f-job', 'f-age', 'f-sign'].map(id => $(id).value);
+  const hits = records.filter(r => `${r.name} ${r.job}`.toLowerCase().includes(q) && (!job || jobKey(r) === job)
+    && (!decade || String(decadeOf(r)) === decade) && (!sign || SIGNS[signIndex(r.month, r.day)][0] === sign));
+  const born = r => r.year * 10000 + r.month * 100 + r.day;
+  if (sort === 'old') hits.sort((a, b) => born(a) - born(b));
+  if (sort === 'young') hits.sort((a, b) => born(b) - born(a));
+  if (sort === 'name') hits.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  const picked = job || decade || sign;
+  $('f-reset').hidden = !picked;
+  $('rec-msg').textContent = !records.length ? '아직 저장한 기록이 없어요.' : !hits.length ? '맞는 기록이 없어요. 찾는 말이나 필터를 바꿔 보세요.' : q || picked ? `${records.length}개 중 ${hits.length}개` : `모두 ${records.length}개`;
   const pages = Math.max(1, Math.ceil(hits.length / recView.size));
   recView.page = Math.min(recView.page, pages); // 지워서 쪽이 줄어든 경우
   if (pages > 1) $('rec-msg').textContent += ` · ${pages}쪽 중 ${recView.page}쪽`;
-  $('rec-tools').hidden = !records.length;
-  document.querySelectorAll('#rec-tools button').forEach(b =>
+  $('rec-tools').hidden = $('rec-filters').hidden = !records.length;
+  document.querySelectorAll('.pick button').forEach(b =>
     b.setAttribute('aria-pressed', b.dataset.size ? Number(b.dataset.size) === recView.size : b.dataset.shape === recView.shape));
   $('rec-list').classList.toggle('grid', recView.shape === 'grid');
   drawPages(pages);
@@ -870,7 +927,7 @@ function drawRecords() {
     const [sign, , , suit, rank] = SIGNS[signIndex(r.m, r.d)];
     const li = make('li');
     const who = make('div', '', 'who');
-    who.append(make('b', r.name), make('small', birthText(r)));
+    who.append(make('b', r.name), make('small', `${r.y}년 ${r.m}월 ${r.d}일`), make('small', `만 ${ageOf(row)}세${r.job ? ` · ${r.job}` : ''}`));
     const got = make('div', '', 'got');
     if (canSee(r)) got.append(make('b', birthNumbers(r.y, r.m, r.d).map(n => n.value).join(' · ')), document.createElement('br'),
       make('small', `${sign}자리 · ${suit} ${rank}`));
