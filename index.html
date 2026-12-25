@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수비학 탄생수</title>
+<meta name="claude:search" content="이름과 양력 생년월일을 입력하면 탄생수 세 개, 별자리, 원소와 궁정 카드를 알려주는 수비학 계산기. 진홍색 바탕에 타로 궁정 카드 그림이 나온다. Korean numerology birth number, zodiac and tarot court card calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#6e1029;--deep:#520a1d;--ink:#fff;--soft:#f6cdd3;--sun:#ffd84d;--dark:#2b0711}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,.num{font-family:"Gowun Batang","Nanum Myeongjo",serif;font-weight:700;line-height:1.15;margin:0}
+h1{font-size:clamp(34px,6vw,52px);overflow-wrap:anywhere}
+h2{font-size:26px}
+p{margin:0}
+main{min-height:86vh;display:grid;align-items:center}
+.wrap{width:100%;max-width:1080px;margin:auto;padding:36px max(16px,5vw)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.lead{color:var(--soft);margin:12px 0 26px}
+
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;height:52px;padding:0 14px;border:2px solid transparent;border-radius:8px;background:#fff;color:var(--dark);font:inherit;font-size:18px}
+input::placeholder{color:#8a6a72}
+input[aria-invalid=true]{border-color:var(--sun);background:#fff3c9}
+fieldset{border:0;padding:0;margin:20px 0 0}
+legend{padding:0;font-weight:600;margin-bottom:6px}
+.date{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.date div{position:relative}
+.date label{position:absolute;right:12px;top:13px;margin:0;color:var(--dark);font-weight:400}
+.date input{padding-right:34px}
+#err{min-height:26px;margin:8px 0;color:var(--sun)}
+button{min-height:52px;padding:0 26px;border:0;border-radius:8px;background:var(--sun);color:var(--dark);font:inherit;font-size:18px;font-weight:600;cursor:pointer}
+button:hover{background:#ffe588}
+form button{width:100%}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+.fan{position:relative;width:100%;max-width:440px;aspect-ratio:1/.92;margin:auto}
+.fan svg{position:absolute;width:47%;left:26.5%;top:8%;transform-origin:50% 115%}
+.fan svg:nth-child(1){transform:rotate(-27deg)}
+.fan svg:nth-child(2){transform:rotate(-9deg)}
+.fan svg:nth-child(3){transform:rotate(9deg)}
+.fan svg:nth-child(4){transform:rotate(27deg)}
+#card svg{display:block;width:100%;max-width:330px;margin:auto}
+
+.birth{color:var(--soft);font-size:18px;margin-top:8px}
+.nums{list-style:none;margin:24px 0;padding:0}
+.nums li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center;padding:12px 0;border-top:1px solid #a14a5e}
+.nums li:last-child{border-bottom:1px solid #a14a5e}
+.num{font-size:56px;line-height:1;color:var(--sun);text-align:center}
+.nums b{display:block}
+.nums span{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 26px}
+dt{color:var(--soft);font-size:15px}
+dd{margin:0;font-size:22px;font-weight:600}
+
+footer{background:var(--deep)}
+#signs{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 28px}
+#signs li{display:grid;grid-template-columns:1fr auto;padding:9px 10px;border-bottom:1px solid #7d2a40}
+#signs small{grid-column:1/-1;color:var(--soft);font-size:14px}
+#signs .on{background:var(--sun);color:var(--dark);border-radius:6px}
+#signs .on small{color:var(--dark)}
+@media(max-width:640px){
+  .split{grid-template-columns:minmax(0,1fr)}
+  .fan{max-width:290px;order:-1}
+  #card svg{max-width:230px}
+}
+</style>
+</head>
+<body>
+<main>
+  <section id="ask" class="wrap split">
+    <div>
+      <h1>수비학 탄생수</h1>
+      <p class="lead">양력 생년월일로 탄생수 세 개와 별자리, 나의 궁정 카드를 알려드려요.</p>
+      <form id="form" novalidate>
+        <label for="name">이름</label>
+        <input id="name" maxlength="30" autocomplete="name" placeholder="이름을 적어주세요">
+        <fieldset>
+          <legend>양력 생년월일</legend>
+          <div class="date">
+            <div><input id="year" inputmode="numeric" maxlength="4" autocomplete="bday-year" placeholder="1995"><label for="year">년</label></div>
+            <div><input id="month" inputmode="numeric" maxlength="2" autocomplete="bday-month" placeholder="1"><label for="month">월</label></div>
+            <div><input id="day" inputmode="numeric" maxlength="2" autocomplete="bday-day" placeholder="12"><label for="day">일</label></div>
+          </div>
+        </fieldset>
+        <p id="err" role="alert"></p>
+        <button>결과 보기</button>
+      </form>
+    </div>
+    <div id="fan" class="fan" aria-hidden="true"></div>
+  </section>
+
+  <section id="result" class="wrap split" hidden>
+    <div id="card"></div>
+    <div>
+      <h1 id="r-name" tabindex="-1"></h1>
+      <p id="r-birth" class="birth"></p>
+      <ol id="r-nums" class="nums"></ol>
+      <dl>
+        <div><dt>별자리</dt><dd id="r-sign"></dd></div>
+        <div><dt>원소</dt><dd id="r-suit"></dd></div>
+        <div><dt>궁정</dt><dd id="r-rank"></dd></div>
+      </dl>
+      <button id="again" type="button">다시 입력하기</button>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <h2>별자리와 궁정 카드</h2>
+  <ul id="signs"></ul>
+</div></footer>
+
+<script>
+{
+// ---- 계산 ----
+// 별자리: [이름, 시작 월, 시작 일, 원소, 궁정]. 날짜순이며, 1월 20일 이전은 마지막 줄(염소)에 속한다.
+const SIGNS = [
+  ['물병', 1, 20, '검', '왕'],
+  ['물고기', 2, 19, '컵', '기사'],
+  ['양', 3, 21, '지팡이', '여왕'],
+  ['황소', 4, 20, '동전', '왕'],
+  ['쌍둥이', 5, 21, '검', '기사'],
+  ['게', 6, 21, '컵', '여왕'],
+  ['사자', 7, 23, '지팡이', '왕'],
+  ['처녀', 8, 23, '동전', '기사'],
+  ['천칭', 9, 23, '검', '여왕'],
+  ['전갈', 10, 23, '컵', '왕'],
+  ['사수', 11, 22, '지팡이', '기사'],
+  ['염소', 12, 22, '동전', '여왕'],
+];
+const digits = s => [...String(s)].map(Number);
+const sum = a => a.reduce((x, y) => x + y, 0);
+
+// 각 자릿수를 더하고, 23 이상이면 한 번만 더 더한다.
+function birthNumber(source, prefix = '') {
+  const ds = digits(source);
+  let value = sum(ds);
+  let steps = `${prefix}${ds.join('+')} = ${value}`;
+  if (value >= 23) {
+    const again = digits(value);
+    value = sum(again);
+    steps += ` → ${again.join('+')} = ${value}`;
+  }
+  return { value, steps };
+}
+const birthNumbers = (y, m, d) => [
+  birthNumber(y + m + d, `${y}+${m}+${d} = ${y + m + d} → `),
+  birthNumber(`${y}${m}${d}`),
+  birthNumber(`${m}${d}`),
+];
+const signIndex = (m, d) => {
+  const i = SIGNS.findLastIndex(s => m > s[1] || (m === s[1] && d >= s[2]));
+  return i < 0 ? SIGNS.length - 1 : i;
+};
+const daysIn = (y, m) => m === 2 ? (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0) ? 29 : 28) : [4, 6, 9, 11].includes(m) ? 30 : 31;
+
+// ---- 카드 그림 ----
+const LOOK = { // 하늘, 땅, 옷, 옷 그늘
+  검: ['#a9d8ee', '#5b93b3', '#2d5f9a', '#1f4676'],
+  컵: ['#f7b9a8', '#2f8f9d', '#e8574a', '#b93a35'],
+  지팡이: ['#ffd25e', '#d9772b', '#c23a1e', '#932612'],
+  동전: ['#cfe3a1', '#5f8f3e', '#2f6b45', '#1f4d31'],
+};
+const ITEM = { // 카드 오른쪽 손에 드는 원소
+  검: '<path d="M192 62l7 15v128h-14V77z" fill="#f4f8fb"/><path d="M192 62l7 15v128h-7z" fill="#b9c9d6"/><rect x="170" y="203" width="44" height="9" rx="4" fill="#e0a526"/><rect x="188" y="212" width="8" height="30" fill="#6b3d1e"/><circle cx="192" cy="246" r="7" fill="#e0a526"/>',
+  컵: '<path d="M163 150h58c0 36-10 50-24 54v20h15v9h-40v-9h15v-20c-14-4-24-18-24-54z" fill="#ffd84d"/><path d="M192 150h29c0 36-10 50-24 54v20h15v9h-20z" fill="#d99a1f"/><ellipse cx="192" cy="150" rx="29" ry="7" fill="#2f8f9d"/>',
+  지팡이: '<path d="M186 74q6-10 13 0l3 236h-18z" fill="#8a5326"/><path d="M194 69q4 0 5 5l3 236h-9z" fill="#633715"/><path d="M186 108q-24-2-25-22 22 0 25 22zM199 94q4-22 25-22-2 22-25 22zM200 150q6-18 24-16-4 17-24 16z" fill="#4f9440"/>',
+  동전: '<circle cx="190" cy="182" r="34" fill="#d99a1f"/><circle cx="188" cy="180" r="32" fill="#ffd84d"/><circle cx="188" cy="180" r="24" fill="none" stroke="#a86f10" stroke-width="2"/><path d="M188 158l13 40-34-25h42l-34 25z" fill="none" stroke="#a86f10" stroke-width="3" stroke-linejoin="round"/>',
+};
+const HEAD = { // [머리 뒤, 머리 앞]
+  왕: ['<path d="M88 134q-4 50 14 58h36q18-8 14-58z" fill="#6b3d1e"/>',
+    '<path d="M95 152q2 46 25 50 23-4 25-50-8 12-25 12t-25-12z" fill="#6b3d1e"/><path d="M112 168h16" stroke="#c0564c" stroke-width="3" stroke-linecap="round"/><path d="M88 124l-6-46 20 18 18-30 18 30 20-18-6 46z" fill="#ffd84d"/><path d="M120 66l18 30 20-18-6 46h-32z" fill="#e0a526"/><circle cx="120" cy="108" r="6" fill="#c8213f"/>'],
+  여왕: ['<path d="M84 128q-14 70-10 112h92q4-42-10-112z" fill="#a4532a"/>',
+    '<path d="M113 169q7 6 14 0" stroke="#c0394a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M92 146q2-24 28-26 26 2 28 26 8-34-28-34t-28 34z" fill="#a4532a"/><path d="M90 118q-2-20-6-28l18 10q10-8 18-24 8 16 18 24l18-10q-4 8-6 28-30-10-60 0z" fill="#ffd84d"/><circle cx="120" cy="74" r="5" fill="#fff"/><circle cx="84" cy="90" r="4" fill="#fff"/><circle cx="156" cy="90" r="4" fill="#fff"/>'],
+  기사: ['<path d="M122 86q-14-40-56-30 16 8 14 24-2 22-16 30 34 6 58-12z" fill="#c8213f"/>',
+    '<path d="M113 170h14" stroke="#a8483f" stroke-width="3" stroke-linecap="round"/><path d="M86 184q-8-98 34-100 42 2 34 100l-14-8 2-40H98l2 40z" fill="#dbe4ea"/><path d="M120 84q42 2 34 100l-14-8 2-40h-22z" fill="#a9b8c4"/><path d="M92 126h56v10H92z" fill="#7d8e9c"/>'],
+};
+function cardSVG(suit, rank, sign) {
+  const [sky, land, robe, shade] = LOOK[suit];
+  const [back, front] = HEAD[rank];
+  return `<svg viewBox="0 0 240 400" role="img" aria-label="${suit} ${rank} 카드">
+<rect width="240" height="400" rx="14" fill="#fffaf0"/>
+<svg x="12" y="12" width="216" height="318" viewBox="12 12 216 318">
+<rect x="12" y="12" width="216" height="318" fill="${sky}"/><circle cx="58" cy="62" r="24" fill="#fff" opacity=".75"/>
+<path d="M12 236q50-46 104-16t112-22v132H12z" fill="${land}" opacity=".55"/><path d="M12 272q70-34 216-8v66H12z" fill="${land}"/>
+${back}<path d="M40 330q0-104 52-122h56q52 18 52 122z" fill="${robe}"/><path d="M120 208h28q52 18 52 122h-54q8-70-26-122z" fill="${shade}"/>
+<path d="M92 208q28 34 56 0l10 6q-38 50-76 0z" fill="#ffd84d"/><path d="M108 180h24v28q-12 12-24 0z" fill="#d99a78"/>
+<ellipse cx="120" cy="150" rx="27" ry="33" fill="#f3c3a2"/><path d="M120 117q27 0 27 33t-27 33q14-30 0-66z" fill="#e0a583"/>
+<path d="M105 147h9M126 147h9" stroke="#2b0711" stroke-width="4" stroke-linecap="round"/>
+${front}${ITEM[suit]}<path d="M150 262q22 4 34-22" fill="none" stroke="${robe}" stroke-width="22" stroke-linecap="round"/><circle cx="190" cy="233" r="11" fill="#f3c3a2"/>
+</svg>
+<text x="120" y="${sign ? 358 : 373}" text-anchor="middle" font-size="24" font-weight="700" fill="#2b0711" font-family="Gowun Batang,serif">${suit} ${rank}</text>
+${sign ? `<text x="120" y="382" text-anchor="middle" font-size="15" fill="#6e1029">${sign}자리</text>` : ''}</svg>`;
+}
+
+// ---- 화면 ----
+const $ = id => document.getElementById(id);
+const fields = ['name', 'year', 'month', 'day'];
+$('fan').innerHTML = [['검', '왕'], ['컵', '여왕'], ['지팡이', '기사'], ['동전', '왕']].map(c => cardSVG(...c)).join('');
+$('signs').innerHTML = SIGNS.map(([name, m, d, suit, rank], i) => {
+  const [, nm, nd] = SIGNS[(i + 1) % 12];
+  return `<li><b>${name}자리</b><span>${suit} ${rank}</span><small>${m}월 ${d}일 ~ ${nm}월 ${nd - 1}일</small></li>`;
+}).join('');
+
+function check() {
+  const name = $('name').value.trim();
+  const [y, m, d] = ['year', 'month', 'day'].map(id => /^\d+$/.test($(id).value.trim()) ? Number($(id).value) : 0);
+  if (!name) return { bad: 'name', msg: '이름을 입력해주세요.' };
+  if (!y) return { bad: 'year', msg: '태어난 년도를 숫자로 입력해주세요.' };
+  if (m < 1 || m > 12) return { bad: 'month', msg: '월은 1부터 12까지 입력해주세요.' };
+  if (d < 1 || d > daysIn(y, m)) return { bad: 'day', msg: `${y}년 ${m}월은 1일부터 ${daysIn(y, m)}일까지 있어요.` };
+  return { name, y, m, d };
+}
+function submit() {
+  const r = check();
+  fields.forEach(id => $(id).setAttribute('aria-invalid', id === r.bad));
+  $('err').textContent = r.msg || '';
+  if (r.bad) return $(r.bad).focus();
+  const i = signIndex(r.m, r.d);
+  const [sign, , , suit, rank] = SIGNS[i];
+  $('r-name').textContent = r.name;
+  $('r-birth').textContent = `양력 ${r.y}년 ${r.m}월 ${r.d}일`;
+  $('r-nums').innerHTML = birthNumbers(r.y, r.m, r.d).map((n, k) =>
+    `<li><div class="num">${n.value}</div><div><b>탄생수 ${k + 1}</b><span>${n.steps}</span></div></li>`).join('');
+  $('r-sign').textContent = `${sign}자리`;
+  $('r-suit').textContent = suit;
+  $('r-rank').textContent = rank;
+  $('card').innerHTML = cardSVG(suit, rank, sign);
+  [...$('signs').children].forEach((li, k) => li.classList.toggle('on', k === i));
+  show(true);
+  $('r-name').focus({ preventScroll: true });
+}
+function show(result) {
+  $('ask').hidden = result;
+  $('result').hidden = !result;
+  scrollTo(0, 0);
+}
+$('form').addEventListener('submit', e => { e.preventDefault(); submit(); });
+$('again').addEventListener('click', () => {
+  [...$('signs').children].forEach(li => li.classList.remove('on'));
+  show(false);
+  $('name').focus();
+});
+
+// claude.ai 아티팩트로 열었을 때, 새 버전으로 바뀌어도 입력을 유지한다.
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ v: fields.map(id => $(id).value), shown: !$('result').hidden }));
+hot?.ready?.(s => {
+  if (!s?.v) return;
+  fields.forEach((id, k) => { $(id).value = s.v[k]; });
+  if (s.shown) submit();
+});
+}
+</script>
+</body>
+</html>
