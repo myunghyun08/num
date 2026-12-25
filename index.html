@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>공감타로 수비학 탄생수</title>
-<meta name="description" content="이름과 양력 생년월일로 탄생수, 별자리, 궁정 카드를 알려주는 공감타로 회원용 사이트">
+<meta name="description" content="양력 생년월일로 보는 나의 탄생수 세 개와 별자리, 궁정 카드. 공감타로 수비학에서 만나보세요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="공감타로 수비학 탄생수">
+<meta property="og:description" content="양력 생년월일로 보는 나의 탄생수 세 개와 궁정 카드">
+<meta property="og:url" content="https://myunghyun08.github.io/num/">
+<meta property="og:image" content="https://myunghyun08.github.io/num/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#520a1d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -60,7 +66,6 @@ header button[aria-current=true]{background:var(--sun);color:var(--dark)}
 .line{background:none;color:#fff;box-shadow:inset 0 0 0 2px #c98292}
 .line:hover{background:#7d2a40}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
-#records,#members{align-self:start;margin-block:0}
 .msg{min-height:26px;margin-top:10px;color:var(--sun)}
 .gap{margin-top:16px}
 button:disabled{opacity:.6;cursor:default}
@@ -77,12 +82,42 @@ dialog::backdrop{background:#1c040bcc}
 dialog img{display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;border-radius:6px}
 dialog p{color:var(--soft);font-size:15px;margin-bottom:12px}
 #social{display:grid;gap:10px;margin-top:26px}
+.fine{color:var(--soft);font-size:15px}
+.fine a,.bar a{color:var(--soft)}
+.stack{align-self:start;margin-block:0}
+.stack h2{margin:44px 0 10px}
+.box{margin-top:24px;padding:20px;border-radius:12px;background:var(--deep)}
+.box p{margin:6px 0 16px;color:var(--soft)}
+.box b{font-size:19px}
+#mine{margin:0 0 30px}
+#deep{grid-column:1/-1;border-top:1px solid #a14a5e;padding-top:32px}
+#deep article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:8px 32px;padding:26px 0;border-bottom:1px solid #a14a5e}
+#deep h3{margin:0;font:700 28px/1.2 "Gowun Batang","Nanum Myeongjo",serif;color:var(--sun)}
+#deep h4{margin:14px 0 0;font-size:16px;color:var(--sun)}
+#deep h4:first-child{margin-top:0}
+#deep article p{font-size:17px}
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.packs button{display:grid;gap:2px;justify-items:start;padding:18px 20px;text-align:left;background:#fffaf0}
+.packs button:hover{background:#ffe588}
+.packs strong{font:700 30px/1.2 "Gowun Batang","Nanum Myeongjo",serif}
+.packs small{font-weight:400;font-size:15px}
+.big{font:700 44px/1.2 "Gowun Batang","Nanum Myeongjo",serif;color:var(--sun)}
+textarea,select{width:100%;padding:12px 14px;border:0;border-radius:8px;background:#fff;color:var(--dark);font:inherit}
+textarea{min-height:88px;resize:vertical}
+select{height:52px}
+.bar{background:var(--deep);font-size:14px;color:var(--soft)}
+.bar .wrap{padding-block:22px}
+.bar nav{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:8px}
+#seller{white-space:pre-line}
+#ad{padding-block:0 28px;text-align:center}
+a.btn{color:var(--dark)}
 #google{background:#fff;color:#1f1f1f}
 #kakao{background:#fee500;color:#191600}
 a.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:8px;background:var(--sun);color:var(--dark);font-size:18px;font-weight:600;text-decoration:none}
 
-.birth{color:var(--soft);font-size:18px;margin-top:8px}
-.nums{list-style:none;margin:24px 0;padding:0}
+.birth{color:var(--soft);font-size:18px;margin:8px 0 20px}
+#form-title{margin-bottom:14px}
+.nums{list-style:none;margin:0 0 24px;padding:0}
 .nums li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center;padding:12px 0;border-top:1px solid #a14a5e}
 .nums li:last-child{border-bottom:1px solid #a14a5e}
 .num{font-size:56px;line-height:1;color:var(--sun);text-align:center}
@@ -104,14 +139,16 @@ footer{background:var(--deep)}
   .split{grid-template-columns:minmax(0,1fr)}
   .fan{max-width:290px;order:-1}
   #card>svg{max-width:230px}
+  #deep article{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
 <body>
 <header id="nav" hidden><nav class="wrap">
   <button type="button" data-view="ask">계산하기</button>
-  <button type="button" data-view="records">기록</button>
-  <button type="button" data-view="members" id="nav-members" hidden>회원 승인</button>
+  <button type="button" data-view="records" id="nav-records">기록</button>
+  <button type="button" data-view="shop" id="nav-shop">코인</button>
+  <button type="button" data-view="members" id="nav-members" hidden>관리</button>
   <button type="button" id="logout">로그아웃</button>
 </nav></header>
 <main>
@@ -120,13 +157,14 @@ footer{background:var(--deep)}
   <section id="auth" class="wrap split" hidden>
     <div>
       <h1>공감타로 수비학 탄생수</h1>
-      <p class="lead">승인된 회원만 쓸 수 있어요. 처음 로그인하면 가입 신청이 자동으로 들어가요.</p>
+      <p class="lead">생년월일에 담긴 탄생수 세 개와 나의 궁정 카드를 만나보세요. 로그인하면 내 기본 결과를 언제든 무료로 볼 수 있어요.</p>
       <div id="social">
         <button id="google" type="button">구글로 계속하기</button>
         <button id="kakao" type="button">카카오로 계속하기</button>
+        <button id="guest" class="line" type="button">게스트로 한 번 보기</button>
       </div>
       <p id="auth-msg" class="msg" role="alert"></p>
-      <p class="gap"><a href="privacy.html" style="color:var(--soft)">개인정보처리방침</a></p>
+      <p class="fine">구글이나 카카오로 계속하면 <a href="terms.html">이용약관</a>과 <a href="privacy.html">개인정보처리방침</a>에 동의하는 것으로 봐요.</p>
     </div>
     <div class="fan" aria-hidden="true"></div>
   </section>
@@ -137,7 +175,7 @@ footer{background:var(--deep)}
     <div class="acts"><button id="recheck" type="button">다시 확인하기</button><button id="wait-out" class="line" type="button">로그아웃</button></div>
   </section>
 
-  <section id="records" class="wrap" hidden>
+  <section id="records" class="wrap stack" hidden>
     <h1>기록</h1>
     <p class="lead">내가 저장한 기록만 보여요.</p>
     <label for="find">이름이나 직업으로 찾기</label>
@@ -146,23 +184,73 @@ footer{background:var(--deep)}
     <ul id="rec-list" class="list"></ul>
   </section>
 
-  <section id="members" class="wrap" hidden>
-    <h1>회원 승인</h1>
-    <p class="lead">승인한 사람만 사이트를 쓸 수 있어요. 회원의 기록은 관리자에게도 보이지 않아요.</p>
+  <section id="shop" class="wrap stack" hidden>
+    <h1>코인</h1>
+    <p id="balance" class="big"></p>
+    <p id="shop-lead" class="lead"></p>
+    <div id="packs" class="packs"></div>
+    <p id="shop-msg" class="msg" role="status"></p>
+    <p id="shop-fine" class="fine">쓰지 않은 코인은 환불받을 수 있어요. 이미 연 결과에 쓴 코인은 돌려드리지 않아요. <a href="terms.html#refund">환불 안내</a></p>
+    <div id="orders-box" hidden><h2>주문</h2><ul id="orders" class="list"></ul></div>
+    <div id="log-box" hidden><h2>코인 내역</h2><ul id="log" class="list"></ul></div>
+    <div id="apply-box"><h2>상담사 회원</h2>
+      <p class="fine">공감타로 상담사라면 회원을 신청해 주세요. 관리자가 승인하면 모든 결과를 무료로 보고 기록도 남길 수 있어요.</p>
+      <button id="apply" class="line gap" type="button">회원 신청하기</button>
+      <p id="apply-msg" class="msg" role="status"></p></div>
+    <h2>계정</h2>
+    <p class="fine">탈퇴하면 기록, 연 결과, 남은 코인이 모두 사라지고 되돌릴 수 없어요. 환불받을 코인이 있으면 먼저 문의해 주세요.</p>
+    <button id="leave" class="line gap" type="button">탈퇴하기</button>
+    <p id="leave-msg" class="msg" role="status"></p>
+  </section>
+
+  <section id="members" class="wrap stack" hidden>
+    <h1>관리</h1>
+    <p class="lead">회원이 저장한 기록과 생년월일은 관리자에게도 보이지 않아요.</p>
     <button id="push" type="button" hidden></button>
     <p id="push-msg" class="msg" role="status"></p>
+    <h2>입금 확인</h2>
+    <p id="pay-msg" class="msg" role="status"></p>
+    <ul id="pay-list" class="list"></ul>
+    <h2>회원</h2>
     <p id="mem-msg" class="msg" role="status"></p>
     <ul id="mem-list" class="list"></ul>
+    <h2>판매 설정</h2>
+    <form id="set-form">
+      <label class="later"><input id="s-shop" type="checkbox">판매 열기</label>
+      <div class="gap"><label for="s-bank">입금 계좌 (주문한 회원에게 보여요)</label><input id="s-bank" maxlength="200" autocomplete="off" placeholder="은행, 계좌번호, 예금주"></div>
+      <div class="gap"><label for="s-contact">문의 연락처 (모두에게 보여요)</label><input id="s-contact" maxlength="200" autocomplete="off" placeholder="이메일이나 전화번호"></div>
+      <div class="gap"><label for="s-seller">판매자 정보 (모두에게 보여요)</label><textarea id="s-seller" maxlength="600" placeholder="상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소"></textarea></div>
+      <div class="gap"><label for="s-ad_unit">카카오 애드핏 광고단위 ID (비우면 광고가 나오지 않아요)</label><input id="s-ad_unit" maxlength="44" autocomplete="off" placeholder="DAN-으로 시작하는 값"></div>
+      <p id="set-msg" class="msg" role="status"></p>
+      <button id="set-save">설정 저장</button>
+    </form>
+    <h2>풀이 글</h2>
+    <form id="text-form">
+      <label for="t-key">고칠 카드</label><select id="t-key"></select>
+      <div class="gap"><label for="t-title">이름</label><input id="t-title" maxlength="40" required></div>
+      <div class="gap"><label for="t-keywords">핵심 단어</label><input id="t-keywords" maxlength="100"></div>
+      <div class="gap"><label for="t-nature">타고난 모습</label><textarea id="t-nature"></textarea></div>
+      <div class="gap"><label for="t-strength">잘하는 것</label><textarea id="t-strength"></textarea></div>
+      <div class="gap"><label for="t-care">살펴볼 것</label><textarea id="t-care"></textarea></div>
+      <div class="gap"><label for="t-advice">한마디 조언</label><textarea id="t-advice"></textarea></div>
+      <p id="text-msg" class="msg" role="status"></p>
+      <button id="text-save">풀이 저장</button>
+    </form>
   </section>
 
   <section id="ask" class="wrap split" hidden>
     <div>
       <h1>공감타로 수비학 탄생수</h1>
-      <p class="lead">양력 생년월일로 탄생수 세 개와 별자리, 나의 궁정 카드를 알려드려요.</p>
+      <p id="ask-lead" class="lead"></p>
+      <div id="mine" class="box" hidden>
+        <b id="mine-name"></b><p id="mine-birth"></p>
+        <div class="acts"><button id="mine-open" type="button">내 결과 보기</button><button id="mine-fix" class="line" type="button">내 정보 고치기</button></div>
+      </div>
+      <h2 id="form-title" hidden></h2>
       <form id="form" novalidate>
         <label for="name">이름</label>
         <input id="name" maxlength="30" autocomplete="name" placeholder="이름을 적어주세요">
-        <div class="gap"><label for="job">직업</label><input id="job" maxlength="30" autocomplete="organization-title" placeholder="직업을 적어주세요">
+        <div id="job-row" class="gap"><label for="job">직업</label><input id="job" maxlength="30" autocomplete="organization-title" placeholder="직업을 적어주세요">
           <label class="later"><input id="job-later" type="checkbox">직업은 나중에 입력할게요</label></div>
         <fieldset>
           <legend>양력 생년월일</legend>
@@ -173,8 +261,9 @@ footer{background:var(--deep)}
           </div>
         </fieldset>
         <p id="err" role="alert"></p>
-        <button>결과 보기</button>
+        <button id="ask-go">결과 보기</button>
       </form>
+      <div id="past" hidden><h2 class="gap" style="margin-top:36px">전에 연 결과</h2><ul id="past-list" class="list"></ul></div>
     </div>
     <div class="fan" aria-hidden="true"></div>
   </section>
@@ -185,7 +274,7 @@ footer{background:var(--deep)}
       <h1 id="r-name" tabindex="-1"></h1>
       <p id="r-birth" class="birth"></p>
       <ol id="r-nums" class="nums"></ol>
-      <dl>
+      <dl id="r-info">
         <div><dt>별자리</dt><dd id="r-sign"></dd></div>
         <div><dt>원소</dt><dd id="r-suit"></dd></div>
         <div><dt>궁정</dt><dd id="r-rank"></dd></div>
@@ -196,13 +285,37 @@ footer{background:var(--deep)}
         <button id="again" class="line" type="button">다시 입력하기</button>
       </div>
       <p id="keep-msg" class="msg" role="status"></p>
+      <div id="lock" class="box" hidden>
+        <b id="lock-title"></b><p id="lock-text"></p>
+        <button id="lock-go" type="button"></button>
+        <p id="lock-msg" class="msg" role="alert"></p>
+      </div>
     </div>
+    <div id="deep" hidden></div>
+    <div id="talk" class="box" style="grid-column:1/-1" hidden><b>더 깊은 이야기가 궁금하다면</b><p id="talk-text" style="margin-bottom:0"></p></div>
   </section>
 </main>
 <footer hidden><div class="wrap">
   <h2>별자리와 궁정 카드</h2>
   <ul id="signs"></ul>
 </div></footer>
+<aside id="ad" class="wrap" aria-label="광고" hidden></aside>
+<div class="bar"><div class="wrap">
+  <nav><a href="terms.html">이용약관</a><a href="terms.html#refund">환불 안내</a><a href="privacy.html">개인정보처리방침</a></nav>
+  <p id="seller"></p>
+  <p>풀이는 나를 돌아보기 위한 재미있는 읽을거리예요. 의료, 법률, 투자 판단을 대신하지 않아요.</p>
+</div></div>
+
+<dialog id="buy" aria-labelledby="buy-title">
+  <h2 id="buy-title"></h2>
+  <form id="buy-form">
+    <div class="gap"><label for="payer">입금하는 사람 이름</label><input id="payer" maxlength="30" autocomplete="name" required></div>
+    <label class="later gap"><input id="buy-agree" type="checkbox" required>환불 안내를 확인했고 주문할게요</label>
+    <p><a href="terms.html#refund" target="_blank" style="color:var(--sun)">환불 안내 보기</a></p>
+    <p id="buy-err" class="msg" role="alert"></p>
+    <div class="acts"><button id="buy-go">주문하기</button><button id="buy-close" class="line" type="button">취소</button></div>
+  </form>
+</dialog>
 
 <dialog id="edit" aria-labelledby="edit-title">
   <h2 id="edit-title">기록 수정</h2>
@@ -219,6 +332,16 @@ footer{background:var(--deep)}
     </fieldset>
     <p id="e-err" class="msg" role="alert"></p>
     <div class="acts"><button id="edit-save">수정 저장</button><button id="edit-close" class="line" type="button">취소</button></div>
+  </form>
+</dialog>
+
+<dialog id="adj" aria-labelledby="adj-title">
+  <h2 id="adj-title"></h2>
+  <form id="adj-form">
+    <div class="gap"><label for="adj-n">코인 수 (뺄 때는 -3처럼)</label><input id="adj-n" maxlength="5" autocomplete="off" required></div>
+    <div class="gap"><label for="adj-why">이유 (회원에게 보여요)</label><input id="adj-why" maxlength="100" autocomplete="off" placeholder="선물, 환불" required></div>
+    <p id="adj-err" class="msg" role="alert"></p>
+    <div class="acts"><button id="adj-go">저장</button><button id="adj-close" class="line" type="button">취소</button></div>
   </form>
 </dialog>
 
@@ -320,11 +443,29 @@ const socialFailed = /[#?&]error=/.test(location.href); // 간편 로그인을 �
 const db = supabase.createClient(API, KEY);
 const $ = id => document.getElementById(id);
 const make = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
-const VIEWS = ['loading', 'auth', 'wait', 'ask', 'result', 'records', 'members'];
+const VIEWS = ['loading', 'auth', 'wait', 'ask', 'result', 'records', 'shop', 'members'];
 const fields = ['name', 'job', 'year', 'month', 'day'];
 let me = null;       // 로그인한 회원
 let current = null;  // 결과 화면에 떠 있는 입력값
 let records = [];
+let guest = false;   // 로그인 없이 한 번 보는 손님
+let self = null;     // 회원 본인의 이름과 생년월일
+let fixing = false;  // 내 정보를 적거나 고치는 중
+let coins = 0;
+let past = [];       // 코인을 내고 연 결과
+let site = null;     // 누구나 보는 판매자 정보와 광고 설정
+let opened = new Set(); // 코인을 내고 연 생년월일
+const dayKey = r => [r.y, r.m, r.d].join('-');
+const isSelf = r => !!self && dayKey(r) === dayKey(self);
+const free = () => me?.status === 'approved'; // 상담사 회원과 관리자는 모든 결과가 무료다
+const canDeep = r => free() || (!guest && opened.has(dayKey(r))); // 자세한 풀이
+const canSee = r => guest || isSelf(r) || canDeep(r);             // 기본 결과
+const won = n => `${n.toLocaleString('ko-KR')}원`;
+const when = t => new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const keepLocal = { // 저장이 막힌 브라우저에서도 멈추지 않게
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* 무시 */ } },
+};
 
 document.querySelectorAll('.fan').forEach(el => {
   el.innerHTML = [['검', '왕'], ['컵', '여왕'], ['지팡이', '기사']].map(c => cardSVG(...c)).join('');
@@ -334,14 +475,15 @@ $('signs').innerHTML = SIGNS.map(([name, m, d, suit, rank], i) => {
   return `<li><b>${name}자리</b><span>${suit} ${rank}</span><small>${m}월 ${d}일 ~ ${nm}월 ${nd - 1}일</small></li>`;
 }).join('');
 
+// 화면 바꾸기
 function show(view) {
   VIEWS.forEach(v => { $(v).hidden = v !== view; });
-  const inside = ['ask', 'result', 'records', 'members'].includes(view);
-  $('nav').hidden = !inside;
+  $('nav').hidden = guest || ['loading', 'auth', 'wait'].includes(view);
   document.querySelector('footer').hidden = !['ask', 'result'].includes(view);
   document.querySelectorAll('[data-view]').forEach(b =>
     b.setAttribute('aria-current', b.dataset.view === (view === 'result' ? 'ask' : view)));
   if (view !== 'result') [...$('signs').children].forEach(li => li.classList.remove('on'));
+  drawAd();
   scrollTo(0, 0);
 }
 
@@ -349,19 +491,43 @@ function show(view) {
 async function enter() {
   const { data: { session } } = await db.auth.getSession();
   if (!session) { me = null; return show('auth'); }
-  const { data, error } = await db.from('profiles').select('id,name,email,status,is_admin').eq('id', session.user.id).maybeSingle();
+  const { data, error } = await db.from('profiles').select('id,name,email,status,is_admin,applied_at,no_ads').eq('id', session.user.id).maybeSingle();
   me = data;
-  if (me?.status === 'approved') {
+  if (['approved', 'pending'].includes(me?.status)) {
+    guest = false;
+    try { await loadMine(); } catch {
+      $('wait-title').textContent = '연결하지 못했어요';
+      $('wait-text').textContent = '인터넷 연결을 확인하고 다시 확인하기를 눌러주세요.';
+      return show('wait');
+    }
     $('nav-members').hidden = !me.is_admin;
     countWaiting();
     return go(me.is_admin && location.hash === '#members' ? 'members' : 'ask');
   }
   const [title, text] = error ? ['연결하지 못했어요', '인터넷 연결을 확인하고 다시 확인하기를 눌러주세요.']
-    : me?.status === 'pending' ? ['승인을 기다리고 있어요', `${me.email ? `${me.email}로 ` : ''}가입 신청이 들어갔어요. 관리자가 승인하면 바로 쓸 수 있어요.`]
     : ['이용할 수 없는 계정이에요', '관리자에게 문의해 주세요.'];
   $('wait-title').textContent = title;
   $('wait-text').textContent = text;
   show('wait');
+}
+async function loadMine() { // 회원 상태, 내 생년월일, 코인, 연 결과
+  const [a, b, c, d] = await Promise.all([
+    db.from('selves').select('name,year,month,day').maybeSingle(),
+    db.from('wallets').select('balance').eq('user_id', me.id).maybeSingle(),
+    db.from('unlocks').select('name,year,month,day').order('created_at', { ascending: false }),
+    db.from('profiles').select('status,applied_at,no_ads').eq('id', me.id).single(),
+  ]);
+  if (a.error || b.error || c.error || d.error) throw new Error('불러오기 실패');
+  Object.assign(me, d.data);
+  $('nav-records').hidden = !free();
+  self = a.data && { name: a.data.name, job: '', y: a.data.year, m: a.data.month, d: a.data.day };
+  past = c.data.map(u => ({ name: u.name, job: '', y: u.year, m: u.month, d: u.day }));
+  opened = new Set(past.map(dayKey));
+  setCoins(b.data?.balance ?? 0);
+}
+function setCoins(n) {
+  coins = n;
+  $('nav-shop').textContent = free() ? '내 계정' : `코인 ${n}`;
 }
 // Supabase에서 꺼 둔 간편 로그인은 버튼을 감춘다.
 async function drawSocial() {
@@ -373,19 +539,32 @@ async function drawSocial() {
 }
 ['google', 'kakao'].forEach(provider => $(provider).addEventListener('click', async () => {
   $('auth-msg').textContent = '';
+  // 구글은 다른 앱 안에서 열린 화면의 로그인을 막는다.
+  if (provider === 'google' && /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp/i.test(navigator.userAgent))
+    return $('auth-msg').textContent = '이 앱 안에서는 구글 로그인이 막혀 있어요. 카카오로 계속하거나, 크롬이나 사파리에서 이 주소를 열어주세요.';
   const { error } = await db.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } });
   if (error) $('auth-msg').textContent = '연결하지 못했어요. 잠시 뒤에 다시 해주세요.';
 }));
+$('guest').addEventListener('click', () => {
+  if (keepLocal.get('guest-used')) return $('auth-msg').textContent = '게스트 보기는 한 번만 할 수 있어요. 로그인하면 내 결과를 무료로 볼 수 있어요.';
+  $('auth-msg').textContent = '';
+  guest = true;
+  go('ask');
+});
 async function logout() {
   if (me?.is_admin) await pushStop().catch(() => {});
   await db.auth.signOut({ scope: 'local' });
-  me = current = null;
+  me = current = self = null;
+  guest = fixing = false;
+  opened = new Set();
+  past = [];
+  setCoins(0);
   showWaiting(0);
   records = [];
   $('form').reset();
   $('job').disabled = false;
   $('find').value = '';
-  ['rec-list', 'mem-list'].forEach(id => $(id).replaceChildren());
+  ['rec-list', 'mem-list', 'pay-list', 'past-list', 'orders', 'log', 'deep'].forEach(id => $(id).replaceChildren());
   show('auth');
 }
 $('logout').addEventListener('click', logout);
@@ -407,6 +586,41 @@ function check(p = '') { // p: 칸 id의 앞부분. 수정 창은 'e-'
   return { name, job: $(p + 'job').disabled ? '' : $(p + 'job').value.trim(), y, m, d };
 }
 $('job-later').addEventListener('change', e => { $('job').disabled = e.target.checked; });
+function drawAsk() {
+  const first = !guest && !free() && !self;
+  const mine = first || fixing; // 지금 적는 칸이 내 정보인지
+  $('ask-lead').textContent = guest ? '로그인 없이 기본 결과를 한 번 볼 수 있어요.'
+    : first ? '먼저 내 생년월일을 알려주세요. 내 기본 결과는 무료예요.'
+    : '양력 생년월일로 탄생수 세 개와 별자리, 궁정 카드를 알려드려요.';
+  $('mine').hidden = !self || fixing || free();
+  if (self) {
+    $('mine-name').textContent = self.name;
+    $('mine-birth').textContent = birthText(self);
+    $('mine-fix').hidden = opened.has(dayKey(self));
+  }
+  $('form-title').hidden = free() || !self;
+  $('form-title').textContent = fixing ? '내 정보 고치기' : '다른 사람 결과 보기';
+  $('job-row').hidden = !free();
+  $('ask-go').textContent = fixing ? '저장하고 결과 보기' : guest || mine || free() ? '결과 보기' : '다음 (2코인)';
+  const others = past.filter(p => !isSelf(p));
+  $('past').hidden = free() || !others.length;
+  $('past-list').replaceChildren(...others.map(p => {
+    const li = make('li'), who = make('div', '', 'who'), b = make('button', '보기');
+    who.append(make('b', p.name), make('small', birthText(p)));
+    b.type = 'button';
+    b.onclick = () => openResult(p, true);
+    li.append(who, b);
+    return li;
+  }));
+}
+$('mine-open').addEventListener('click', () => openResult(self, false));
+$('mine-fix').addEventListener('click', () => {
+  fixing = true;
+  drawAsk();
+  $('name').value = self.name;
+  [$('year').value, $('month').value, $('day').value] = [self.y, self.m, self.d];
+  $('name').focus();
+});
 const birthText = r => `양력 ${r.y}년 ${r.m}월 ${r.d}일${r.job ? ` · ${r.job}` : ''}`;
 function openResult(r, saved) {
   current = r;
@@ -419,20 +633,107 @@ function openResult(r, saved) {
   $('r-sign').textContent = `${sign}자리`;
   $('r-suit').textContent = suit;
   $('r-rank').textContent = rank;
-  $('card').innerHTML = cardSVG(suit, rank, sign);
-  $('keep').hidden = saved;
+  const see = canSee(r);
+  ['r-nums', 'r-info'].forEach(id => { $(id).hidden = !see; });
+  $('card').innerHTML = see ? cardSVG(suit, rank, sign) : BACK;
+  $('photo').hidden = guest || !see;
+  $('keep').hidden = !free() || saved;
+  $('again').textContent = guest ? '처음으로' : '다시 입력하기';
+  $('deep').hidden = true;
+  $('deep').replaceChildren();
+  $('talk').hidden = free() || !site?.contact;
+  $('talk-text').textContent = site ? `공감타로 상담사가 결과를 함께 보며 설명해 드려요. 문의 ${site.contact}` : '';
+  drawLock(r);
+  if (canDeep(r)) loadDeep(r);
   $('keep').disabled = false;
   $('keep-msg').textContent = '';
   show('result');
-  [...$('signs').children].forEach((li, k) => li.classList.toggle('on', k === i));
+  [...$('signs').children].forEach((li, k) => li.classList.toggle('on', see && k === i));
   $('r-name').focus({ preventScroll: true });
 }
-$('form').addEventListener('submit', e => {
+$('form').addEventListener('submit', async e => {
   e.preventDefault();
   const r = check();
-  if (r) openResult(r, false);
+  if (!r) return;
+  if (guest) {
+    keepLocal.set('guest-used', '1');
+    r.job = '';
+    return openResult(r, false);
+  }
+  if (!free() && (!self || fixing)) {
+    $('ask-go').disabled = true;
+    const { error } = await db.rpc('save_self', { new_name: r.name, y: r.y, m: r.m, d: r.d });
+    $('ask-go').disabled = false;
+    if (error) return $('err').textContent = '저장하지 못했어요. 다시 눌러주세요.';
+    self = { ...r, job: '' };
+    fixing = false;
+    $('form').reset();
+    return openResult(self, false);
+  }
+  openResult(r, false);
 });
-$('again').addEventListener('click', () => { show('ask'); $('name').focus(); });
+$('again').addEventListener('click', () => {
+  if (guest) { guest = false; $('form').reset(); return show('auth'); }
+  go('ask');
+});
+
+// ---- 자세한 풀이 ----
+const BACK = '<svg viewBox="0 0 240 400" role="img" aria-label="뒤집힌 카드"><rect width="240" height="400" rx="14" fill="#fffaf0"/><rect x="12" y="12" width="216" height="376" rx="8" fill="#520a1d"/><path d="M120 80l28 92 56 28-56 28-28 92-28-92-56-28 56-28z" fill="none" stroke="#ffd84d" stroke-width="3"/><circle cx="120" cy="200" r="34" fill="#ffd84d"/><circle cx="133" cy="192" r="29" fill="#520a1d"/></svg>';
+function drawLock(r) {
+  const price = isSelf(r) ? 1 : 2;
+  $('lock').hidden = canDeep(r);
+  $('lock-msg').textContent = '';
+  if (guest) {
+    $('lock-title').textContent = '이 숫자가 말하는 나는 어떤 사람일까요?';
+    $('lock-text').textContent = '로그인하면 내 결과를 언제든 무료로 보고, 자세한 풀이도 열 수 있어요.';
+    $('lock-go').textContent = '로그인하기';
+    return;
+  }
+  $('lock-title').textContent = price === 1 ? '자세한 풀이 보기' : `${r.name}님의 결과 보기`;
+  $('lock-text').textContent = `${price === 1 ? '탄생수 세 개와 궁정 카드가 말하는 성향, 잘하는 것, 살펴볼 것, 조언을 읽어보세요.'
+    : '탄생수, 별자리, 궁정 카드와 자세한 풀이를 모두 볼 수 있어요.'} 지금 ${coins}코인이 있어요. 열고 나면 이 코인은 환불되지 않아요.`;
+  $('lock-go').textContent = coins < price ? '코인 채우기' : `${price}코인으로 열기`;
+}
+$('lock-go').addEventListener('click', async () => {
+  const r = current;
+  if (guest) { guest = false; return show('auth'); }
+  const price = isSelf(r) ? 1 : 2;
+  if (coins < price) return go('shop');
+  $('lock-go').disabled = true;
+  const { data, error } = await db.rpc('unlock', { y: r.y, m: r.m, d: r.d, who_name: r.name, expected: price });
+  $('lock-go').disabled = false;
+  if (!error) opened.add(dayKey(r));
+  try { await loadMine(); } catch { /* 다음에 다시 불러온다 */ }
+  if (r !== current) return;
+  if (error) {
+    drawLock(r);
+    return $('lock-msg').textContent = /no_coins/.test(error.message) ? '코인이 모자라요. 코인을 채워주세요.' : '열지 못했어요. 코인은 쓰지 않았는지 위의 코인 수를 확인하고 다시 눌러주세요.';
+  }
+  openResult(r, false);
+  drawDeep(data);
+});
+async function loadDeep(r) {
+  const { data, error } = await db.rpc('get_reading', { y: r.y, m: r.m, d: r.d });
+  if (r !== current) return;
+  if (error || !data) return $('keep-msg').textContent = '자세한 풀이를 불러오지 못했어요. 결과를 다시 열어주세요.';
+  drawDeep(data);
+}
+function drawDeep(data) {
+  const parts = [['nature', '타고난 모습'], ['strength', '잘하는 것'], ['care', '살펴볼 것'], ['advice', '한마디 조언']];
+  const block = (label, t) => {
+    const a = make('article'), left = make('div'), right = make('div');
+    left.append(make('span', label), make('h3', t.title), make('p', t.keywords, 'fine'));
+    parts.forEach(([k, name]) => { if (t[k]) right.append(make('h4', name), make('p', t[k])); });
+    a.append(left, right);
+    return a;
+  };
+  // 같은 숫자가 두 번 나오면 한 번에 풀이한다.
+  const same = new Map();
+  data.numbers.forEach((n, i) => same.set(n.value, [...(same.get(n.value) || []), i]));
+  $('deep').replaceChildren(make('h2', '자세한 풀이'), ...[...same].map(([v, at]) =>
+    block(`탄생수 ${at.map(i => i + 1).join(', ')} · ${v}`, data.numbers[at[0]])), ...(data.court ? [block('궁정 카드', data.court)] : []));
+  $('deep').hidden = false;
+}
 
 // ---- 기록 ----
 $('keep').addEventListener('click', async () => {
@@ -467,8 +768,9 @@ function drawRecords() {
     const who = make('div', '', 'who');
     who.append(make('b', r.name), make('small', birthText(r)));
     const got = make('div', '', 'got');
-    got.append(make('b', birthNumbers(r.y, r.m, r.d).map(n => n.value).join(' · ')), document.createElement('br'),
+    if (canSee(r)) got.append(make('b', birthNumbers(r.y, r.m, r.d).map(n => n.value).join(' · ')), document.createElement('br'),
       make('small', `${sign}자리 · ${suit} ${rank}`));
+    else got.append(make('small', '아직 열지 않은 결과 (2코인)'));
     const open = make('button', '보기');
     open.onclick = () => openResult(r, true);
     const fix = make('button', r.job ? '수정' : '직업 입력', 'line');
@@ -517,59 +819,291 @@ $('edit-form').addEventListener('submit', async e => {
   drawRecords();
 });
 
-// ---- 회원 승인 (관리자) ----
+// ---- 회원 관리 (관리자) ----
 function showWaiting(n) {
-  $('nav-members').textContent = n ? `회원 승인 ${n}` : '회원 승인';
-  $('nav-members').setAttribute('aria-label', n ? `회원 승인, 대기 ${n}명` : '회원 승인');
+  $('nav-members').textContent = n ? `관리 ${n}` : '관리';
+  $('nav-members').setAttribute('aria-label', n ? `관리, 할 일 ${n}개` : '관리');
 }
 async function countWaiting() {
   if (!me?.is_admin || document.hidden) return;
-  const { count, error } = await db.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'pending');
-  if (!error) showWaiting(count);
+  const head = { count: 'exact', head: true };
+  const [a, b] = await Promise.all([db.from('profiles').select('id', head).eq('status', 'pending').not('applied_at', 'is', null),
+    db.from('orders').select('id', head).eq('status', 'waiting')]);
+  if (!a.error && !b.error) showWaiting(a.count + b.count);
 }
 setInterval(countWaiting, 60000);
 document.addEventListener('visibilitychange', countWaiting);
-const STATUS = { pending: '승인 대기', approved: '승인됨', blocked: '차단됨' };
+const STATUS = { applied: '회원 신청', approved: '상담사 회원', pending: '일반', blocked: '차단됨' };
+const rankOf = p => p.status === 'pending' && p.applied_at ? 'applied' : p.status;
 async function loadMembers() {
   $('mem-msg').textContent = '불러오는 중이에요.';
-  const { data, error } = await db.from('profiles').select('id,name,email,status,is_admin').order('created_at', { ascending: false });
-  if (error) return $('mem-msg').textContent = '회원을 불러오지 못했어요. 위의 회원 승인을 다시 눌러주세요.';
-  const order = ['pending', 'approved', 'blocked'];
-  data.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
-  const waiting = data.filter(p => p.status === 'pending').length;
-  $('mem-msg').textContent = `승인 대기 ${waiting}명`;
-  showWaiting(waiting);
+  const { data, error } = await db.from('profiles').select('id,name,email,status,is_admin,applied_at,wallets(balance)').order('created_at', { ascending: false });
+  if (error) return $('mem-msg').textContent = '회원을 불러오지 못했어요. 위의 관리를 다시 눌러주세요.';
+  const order = Object.keys(STATUS);
+  data.sort((a, b) => order.indexOf(rankOf(a)) - order.indexOf(rankOf(b)));
+  $('mem-msg').textContent = `모두 ${data.length}명, 회원 신청 ${data.filter(p => rankOf(p) === 'applied').length}명`;
   $('mem-list').replaceChildren(...data.map(p => {
     const li = make('li');
     const who = make('div', '', 'who');
     who.append(make('b', p.name || p.email || '이름 없음'), make('small', p.email || '간편 로그인'));
-    li.append(who, make('span', p.is_admin ? '관리자' : STATUS[p.status]));
+    const balance = [p.wallets].flat()[0]?.balance ?? 0;
+    li.append(who, make('span', p.is_admin ? '관리자' : p.status === 'approved' ? STATUS.approved : `${STATUS[rankOf(p)]} · ${balance}코인`));
     const set = (label, status, cls) => {
       const b = make('button', label, cls);
       b.onclick = async () => {
         b.disabled = true;
         const { data: done, error: bad } = await db.from('profiles').update({ status }).eq('id', p.id).select('id');
-        if (!bad && done.length) return loadMembers();
+        if (!bad && done.length) { countWaiting(); return loadMembers(); }
         b.disabled = false;
         $('mem-msg').textContent = '바꾸지 못했어요. 다시 해주세요.';
       };
       li.append(b);
     };
-    if (p.id !== me.id) {
-      if (p.status !== 'approved') set('승인', 'approved', '');
+    if (p.id !== me.id && !p.is_admin) {
+      if (p.status === 'pending') set('회원으로 승인', 'approved', p.applied_at ? '' : 'line');
+      else set(p.status === 'blocked' ? '차단 풀기' : '일반으로 바꾸기', 'pending', 'line');
       if (p.status !== 'blocked') set('차단', 'blocked', 'line');
+      if (p.status !== 'approved') {
+        const b = make('button', '코인 넣고 빼기', 'line');
+        b.onclick = () => adjust(p, balance);
+        li.append(b);
+      }
     }
     return li;
   }));
 }
+let adjusting = null;
+function adjust(p, balance) {
+  adjusting = p;
+  $('adj-title').textContent = `${p.name || p.email} (${balance}코인)`;
+  $('adj-form').reset();
+  $('adj-err').textContent = '';
+  $('adj').showModal();
+}
+$('adj-close').addEventListener('click', () => $('adj').close());
+$('adj-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const amount = Number($('adj-n').value);
+  if (!Number.isInteger(amount) || !amount || Math.abs(amount) > 1000) return $('adj-err').textContent = '1부터 1000 사이의 숫자로 적어주세요. 뺄 때는 앞에 -를 붙여요.';
+  $('adj-go').disabled = true;
+  const { error } = await db.rpc('adjust_coins', { target: adjusting.id, amount, why: $('adj-why').value });
+  $('adj-go').disabled = false;
+  if (error) return $('adj-err').textContent = /no_coins/.test(error.message) ? '가진 코인보다 많이 뺄 수 없어요.' : '바꾸지 못했어요. 다시 눌러주세요.';
+  $('adj').close();
+  loadMembers();
+});
+async function loadPays() {
+  const { data, error } = await db.from('orders').select('id,coins,price,payer,status,created_at,profiles!orders_user_id_fkey(name,email)')
+    .eq('status', 'waiting').order('created_at');
+  if (error) return $('pay-msg').textContent = '주문을 불러오지 못했어요. 위의 관리를 다시 눌러주세요.';
+  $('pay-msg').textContent = data.length ? '통장에 들어온 이름과 금액이 맞는지 보고 눌러주세요.' : '기다리는 주문이 없어요.';
+  $('pay-list').replaceChildren(...data.map(o => {
+    const li = make('li'), who = make('div', '', 'who');
+    who.append(make('b', `${o.payer} · ${won(o.price)}`), make('small', `${packName(o)} · ${o.profiles?.email || o.profiles?.name || ''} · ${when(o.created_at)}`));
+    li.append(who);
+    [['입금 확인', true, ''], ['주문 취소', false, 'line']].forEach(([label, paid, cls]) => {
+      const b = make('button', label, cls);
+      b.onclick = async () => {
+        if (!b.dataset.sure) { // 잘못 누르지 않게 한 번 더 묻는다
+          b.dataset.sure = 1;
+          b.textContent = paid ? `${packName(o)} 확인` : '정말 취소';
+          setTimeout(() => { delete b.dataset.sure; b.textContent = label; }, 4000);
+          return;
+        }
+        li.querySelectorAll('button').forEach(x => { x.disabled = true; });
+        const { error: bad } = await db.rpc('settle_order', { target: o.id, paid });
+        await Promise.all([loadPays(), loadMembers()]);
+        countWaiting();
+        if (bad) $('pay-msg').textContent = /already/.test(bad.message) ? '이미 처리한 주문이에요.' : '처리하지 못했어요. 다시 눌러주세요.';
+      };
+      li.append(b);
+    });
+    return li;
+  }));
+}
+async function loadSettings() {
+  const { data, error } = await db.from('settings').select('shop_open,bank,seller,contact,ad_unit').single();
+  $('set-save').disabled = !!error;
+  if (error) return $('set-msg').textContent = '설정을 불러오지 못했어요. 위의 관리를 다시 눌러주세요.';
+  $('s-shop').checked = data.shop_open;
+  ['bank', 'seller', 'contact', 'ad_unit'].forEach(k => { $('s-' + k).value = data[k]; });
+}
+$('set-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = { shop_open: $('s-shop').checked };
+  ['bank', 'seller', 'contact', 'ad_unit'].forEach(k => { v[k] = $('s-' + k).value.trim(); });
+  if (v.shop_open && (!v.bank || !v.seller || !v.contact)) return $('set-msg').textContent = '판매를 열려면 입금 계좌, 문의 연락처, 판매자 정보를 모두 적어주세요.';
+  if (!/^(DAN-[A-Za-z0-9]{1,40})?$/.test(v.ad_unit)) return $('set-msg').textContent = '광고단위 ID는 DAN-으로 시작하는 값만 적어주세요.';
+  $('set-save').disabled = true;
+  const { data, error } = await db.from('settings').update(v).eq('id', true).select('id');
+  $('set-save').disabled = false;
+  $('set-msg').textContent = error || !data.length ? '저장하지 못했어요. 다시 눌러주세요.' : '저장했어요.';
+  drawSite();
+});
+let texts = [];
+const TEXT_FIELDS = ['title', 'keywords', 'nature', 'strength', 'care', 'advice'];
+function drawText() {
+  const t = texts.find(x => x.key === $('t-key').value);
+  if (t) TEXT_FIELDS.forEach(k => { $('t-' + k).value = t[k]; });
+  $('text-msg').textContent = '';
+}
+async function loadTexts() {
+  const { data, error } = await db.from('texts').select('*');
+  $('text-save').disabled = !!error;
+  if (error) return $('text-msg').textContent = '풀이 글을 불러오지 못했어요. 위의 관리를 다시 눌러주세요.';
+  const n = t => t.key[0] === 'n' ? Number(t.key.slice(1)) : 99;
+  texts = data.sort((a, b) => n(a) - n(b) || a.key.localeCompare(b.key, 'ko'));
+  const now = $('t-key').value;
+  $('t-key').replaceChildren(...texts.map(t => Object.assign(make('option', n(t) < 99 ? `탄생수 ${n(t)} ${t.title}` : t.title), { value: t.key })));
+  if (now) $('t-key').value = now;
+  drawText();
+}
+$('t-key').addEventListener('change', drawText);
+$('text-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const key = $('t-key').value;
+  const v = Object.fromEntries(TEXT_FIELDS.map(k => [k, $('t-' + k).value.trim()]));
+  $('text-save').disabled = true;
+  const { data, error } = await db.from('texts').update(v).eq('key', key).select('key');
+  $('text-save').disabled = false;
+  if (error || !data.length) return $('text-msg').textContent = '저장하지 못했어요. 다시 눌러주세요.';
+  Object.assign(texts.find(t => t.key === key), v);
+  $('text-msg').textContent = '저장했어요. 이미 연 회원에게도 새 글이 보여요.';
+});
+
+// ---- 코인 상점 ----
+async function drawSite() {
+  const { data } = await db.from('settings').select('seller,contact,ad_unit').maybeSingle();
+  site = data;
+  $('seller').textContent = data ? [data.seller, data.contact && `문의 ${data.contact}`].filter(Boolean).join('\n') : '';
+  drawAd();
+}
+// 광고는 계산과 결과 화면 아래에만 둔다. 광고를 없앤 사람과 관리자에게는 광고 코드를 불러오지 않는다.
+function drawAd() {
+  const on = !!site?.ad_unit && !me?.no_ads && !me?.is_admin && (!$('ask').hidden || !$('result').hidden);
+  $('ad').hidden = !on;
+  if (!on || $('ad').firstChild) return;
+  const ins = make('ins', '', 'kakao_ad_area');
+  ins.style.display = 'none';
+  Object.assign(ins.dataset, { adUnit: site.ad_unit, adWidth: '320', adHeight: '100' });
+  $('ad').append(ins, Object.assign(document.createElement('script'), { async: true, src: 'https://t1.kakaocdn.net/kas/static/ba.min.js' }));
+}
+const ORDER = { waiting: '입금 기다리는 중', paid: '입금 확인됨', canceled: '취소됨' };
+const packName = p => !p.coins ? '광고 제거' : p.bonus ? `${p.coins}+${p.bonus}코인` : `${p.coins}코인`;
+async function loadShop() {
+  $('shop-msg').textContent = '';
+  $('shop').querySelector('h1').textContent = free() ? '내 계정' : '코인';
+  $('balance').textContent = '';
+  $('shop-lead').textContent = free() ? '회원은 모든 결과와 자세한 풀이를 무료로 볼 수 있어요.'
+    : '내 자세한 풀이는 1코인, 다른 사람 결과는 자세한 풀이까지 2코인이에요. 한 번 연 결과는 계속 볼 수 있어요.';
+  $('apply-box').hidden = free();
+  $('apply').disabled = !!me.applied_at;
+  $('apply').textContent = me.applied_at ? '승인을 기다리고 있어요' : '회원 신청하기';
+  $('leave').disabled = me.is_admin;
+  const [set, packs, orders, log] = await Promise.all([
+    db.from('settings').select('shop_open,bank,ad_unit').single(),
+    db.from('packs').select('*').order('price'),
+    db.from('orders').select('*').eq('user_id', me.id).order('created_at', { ascending: false }).limit(20),
+    db.from('coin_log').select('*').eq('user_id', me.id).order('id', { ascending: false }).limit(50),
+    loadMine().catch(() => {}),
+  ]);
+  if (set.error || packs.error || orders.error || log.error) return $('shop-msg').textContent = '코인 정보를 불러오지 못했어요. 위의 코인을 다시 눌러주세요.';
+  if (!free()) $('balance').textContent = `${coins}코인`;
+  const list = packs.data.filter(p => p.coins ? !free() : set.data.ad_unit && !me.no_ads && !me.is_admin);
+  list.sort((a, b) => !a.coins - !b.coins); // 광고 제거는 맨 뒤
+  const one = Math.max(...list.filter(p => p.coins).map(p => p.price / (p.coins + p.bonus)));
+  $('packs').replaceChildren(...list.map(p => {
+    const b = make('button'), each = p.price / (p.coins + p.bonus), off = Math.round((1 - each / one) * 100);
+    b.type = 'button';
+    b.append(make('strong', packName(p)), make('span', won(p.price)), make('small', !p.coins ? '한 번 결제하면 계속 광고가 없어요'
+      : `1코인에 약 ${won(Math.round(each))}${off ? `, ${off}% 할인` : ''}`));
+    b.disabled = !set.data.shop_open;
+    b.onclick = () => openBuy(p);
+    return b;
+  }));
+  $('shop-fine').hidden = !list.length;
+  if (!set.data.shop_open && list.length) $('shop-msg').textContent = '판매를 준비하고 있어요. 곧 열게요.';
+  $('orders-box').hidden = !orders.data.length;
+  $('orders').replaceChildren(...orders.data.map(o => {
+    const li = make('li'), who = make('div', '', 'who');
+    who.append(make('b', `${packName(o)} · ${won(o.price)}`), make('small', `${when(o.created_at)} · 입금자 ${o.payer}`));
+    if (o.status === 'waiting') who.append(make('div', `${set.data.bank}로 ${won(o.price)}을 보내주세요. 확인되면 바로 쓸 수 있어요.`));
+    li.append(who, make('span', ORDER[o.status]));
+    if (o.status === 'waiting') {
+      const b = make('button', '주문 취소', 'line');
+      b.onclick = async () => {
+        b.disabled = true;
+        const { error } = await db.rpc('cancel_order', { target: o.id });
+        await loadShop();
+        if (error) $('shop-msg').textContent = '이미 처리된 주문이에요.';
+      };
+      li.append(b);
+    }
+    return li;
+  }));
+  $('log-box').hidden = !log.data.length;
+  $('log').replaceChildren(...log.data.map(l => {
+    const li = make('li'), who = make('div', '', 'who');
+    who.append(make('b', l.memo), make('small', when(l.created_at)));
+    li.append(who, make('span', `${l.delta > 0 ? '+' : ''}${l.delta}코인`));
+    return li;
+  }));
+}
+let buying = null;
+function openBuy(p) {
+  buying = p;
+  $('buy-title').textContent = `${packName(p)} ${won(p.price)}`;
+  $('buy-err').textContent = '';
+  $('buy-agree').checked = false;
+  $('payer').value ||= self?.name || me.name;
+  $('buy').showModal();
+}
+$('buy-close').addEventListener('click', () => $('buy').close());
+$('buy-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('buy-go').disabled = true;
+  const { error } = await db.rpc('create_order', { pack: buying.id, payer_name: $('payer').value });
+  $('buy-go').disabled = false;
+  if (error) return $('buy-err').textContent = /too_many/.test(error.message) ? '입금을 기다리는 주문이 3개 있어요. 먼저 입금하거나 취소해 주세요.'
+    : /shop_closed/.test(error.message) ? '지금은 판매를 쉬고 있어요.' : '주문하지 못했어요. 다시 눌러주세요.';
+  $('buy').close();
+  await loadShop();
+  $('shop-msg').textContent = '주문했어요. 아래 계좌로 입금해 주세요.';
+  $('orders-box').scrollIntoView({ block: 'center' });
+});
+$('apply').addEventListener('click', async () => {
+  $('apply').disabled = true;
+  const { error } = await db.rpc('apply_member');
+  $('apply').disabled = !error;
+  if (!error) { me.applied_at = new Date().toISOString(); $('apply').textContent = '승인을 기다리고 있어요'; }
+  $('apply-msg').textContent = error ? '신청하지 못했어요. 다시 눌러주세요.' : '신청했어요. 관리자가 승인하면 다음에 열 때 회원으로 바뀌어요.';
+});
+$('leave').addEventListener('click', async () => {
+  const b = $('leave');
+  if (!b.dataset.sure) {
+    b.dataset.sure = 1;
+    b.textContent = coins ? `남은 ${coins}코인도 지우고 탈퇴하기` : '정말 탈퇴하기';
+    setTimeout(() => { delete b.dataset.sure; b.textContent = '탈퇴하기'; }, 5000);
+    return;
+  }
+  b.disabled = true;
+  const { error } = await db.rpc('leave');
+  b.disabled = false;
+  if (error) return $('leave-msg').textContent = /order_waiting/.test(error.message) ? '입금을 기다리는 주문이 있어요. 먼저 주문을 취소해 주세요.' : '탈퇴하지 못했어요. 다시 눌러주세요.';
+  await logout();
+  $('auth-msg').textContent = '탈퇴했어요. 그동안 고마웠어요.';
+});
+
 function go(view) {
+  if (view === 'ask') { fixing = false; drawAsk(); }
   show(view);
+  if (view === 'shop') loadShop();
   if (view === 'records') loadRecords();
-  if (view === 'members') { loadMembers(); drawPush(); }
+  if (view === 'members') { loadPays(); loadMembers(); loadSettings(); loadTexts(); drawPush(); countWaiting(); }
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
 
-// ---- 가입 신청 알림 (관리자) ----
+// ---- 회원 신청과 주문 알림 (관리자) ----
 // 서명용 공개 키. 짝이 되는 비밀 키는 Supabase 안에만 있다.
 const PUSH_KEY = 'BMydcbsvQyvArYCU5O03Vxp7GIB5SGnNRLJgGV3QUy0eAelogji8wCZYAEtyDSvtgFHwBFU1uff7Xi5R4-9VI5Y';
 const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -595,9 +1129,9 @@ async function drawPush(note = '') {
     const sub = await (await worker)?.pushManager.getSubscription();
     pushOn = !!sub && Notification.permission === 'granted' && await pushSaved(sub);
   } catch { pushOn = false; }
-  $('push').textContent = pushOn ? '이 기기 알림 끄기' : '가입 신청 알림 켜기';
+  $('push').textContent = pushOn ? '이 기기 알림 끄기' : '회원 신청과 주문 알림 켜기';
   $('push').className = pushOn ? 'line' : '';
-  $('push-msg').textContent = note || (pushOn ? '새 가입 신청이 오면 이 기기로 알려드려요.' : '');
+  $('push-msg').textContent = note || (pushOn ? '회원 신청이나 주문이 오면 이 기기로 알려드려요.' : '');
 }
 async function pushStart() {
   if (await Notification.requestPermission() !== 'granted')
@@ -614,7 +1148,7 @@ async function pushStart() {
     sub = null;
   }
   if (!sub) throw new Error('알림 등록 실패');
-  await reg.showNotification('알림을 켰어요', { body: '새 가입 신청이 오면 이렇게 알려드려요.', icon: 'icons/icon-192.png', tag: 'signup' });
+  await reg.showNotification('알림을 켰어요', { body: '회원 신청이나 주문이 오면 이렇게 알려드려요.', icon: 'icons/icon-192.png', tag: 'signup' });
   return '';
 }
 async function pushStop() {
@@ -690,6 +1224,7 @@ $('photo').addEventListener('click', async () => {
 $('shot-close').addEventListener('click', () => $('shot').close());
 
 drawSocial();
+drawSite();
 enter().then(() => {
   if (!socialFailed) return;
   history.replaceState(null, '', location.pathname);
