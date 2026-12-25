@@ -76,7 +76,7 @@ dialog{width:min(92vw,460px);max-height:94vh;padding:16px;border:0;border-radius
 dialog::backdrop{background:#1c040bcc}
 dialog img{display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;border-radius:6px}
 dialog p{color:var(--soft);font-size:15px;margin-bottom:12px}
-#social{display:grid;gap:10px;margin-top:22px;padding-top:22px;border-top:1px solid #a14a5e}
+#social{display:grid;gap:10px;margin-top:26px}
 #google{background:#fff;color:#1f1f1f}
 #kakao{background:#fee500;color:#191600}
 a.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:8px;background:var(--sun);color:var(--dark);font-size:18px;font-weight:600;text-decoration:none}
@@ -120,19 +120,12 @@ footer{background:var(--deep)}
   <section id="auth" class="wrap split" hidden>
     <div>
       <h1>공감타로 수비학 탄생수</h1>
-      <p class="lead">승인된 회원만 쓸 수 있어요. 처음이라면 가입 신청을 해주세요.</p>
-      <form id="auth-form">
-        <div id="nick-row" hidden><label for="nick">이름</label><input id="nick" maxlength="30" autocomplete="name"></div>
-        <div class="gap"><label for="email">이메일</label><input id="email" type="email" autocomplete="email" required></div>
-        <div class="gap"><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" minlength="8" required></div>
-        <p id="auth-msg" class="msg" role="alert"></p>
-        <button id="auth-go">로그인</button>
-      </form>
-      <button id="auth-swap" class="line gap" type="button">가입 신청하기</button>
-      <div id="social" hidden>
-        <button id="google" type="button" hidden>구글로 계속하기</button>
-        <button id="kakao" type="button" hidden>카카오로 계속하기</button>
+      <p class="lead">승인된 회원만 쓸 수 있어요. 처음 로그인하면 가입 신청이 자동으로 들어가요.</p>
+      <div id="social">
+        <button id="google" type="button">구글로 계속하기</button>
+        <button id="kakao" type="button">카카오로 계속하기</button>
       </div>
+      <p id="auth-msg" class="msg" role="alert"></p>
       <p class="gap"><a href="privacy.html" style="color:var(--soft)">개인정보처리방침</a></p>
     </div>
     <div class="fan" aria-hidden="true"></div>
@@ -353,26 +346,6 @@ function show(view) {
 }
 
 // ---- 로그인과 승인 ----
-let joining = false;
-function setJoining(on) {
-  joining = on;
-  $('nick-row').hidden = !on;
-  $('nick').required = on;
-  $('pw').autocomplete = on ? 'new-password' : 'current-password';
-  $('auth-go').textContent = on ? '가입 신청' : '로그인';
-  $('auth-swap').textContent = on ? '이미 가입했어요' : '가입 신청하기';
-  $('auth-msg').textContent = '';
-}
-const AUTH_ERRORS = {
-  invalid_credentials: '이메일이나 비밀번호가 맞지 않아요.',
-  user_already_exists: '이미 가입한 이메일이에요. 로그인해 주세요.',
-  email_exists: '이미 가입한 이메일이에요. 로그인해 주세요.',
-  weak_password: '비밀번호를 더 길고 어렵게 정해주세요.',
-  email_address_invalid: '이메일 주소를 다시 확인해 주세요.',
-  email_not_confirmed: '이메일 확인이 아직 안 됐어요. 받은 메일함을 확인해 주세요.',
-  over_request_rate_limit: '시도가 너무 많았어요. 잠시 뒤에 다시 해주세요.',
-  over_email_send_rate_limit: '지금은 가입할 수 없어요. 잠시 뒤에 다시 해주세요.',
-};
 async function enter() {
   const { data: { session } } = await db.auth.getSession();
   if (!session) { me = null; return show('auth'); }
@@ -390,31 +363,16 @@ async function enter() {
   $('wait-text').textContent = text;
   show('wait');
 }
-$('auth-swap').addEventListener('click', () => setJoining(!joining));
-$('auth-form').addEventListener('submit', async e => {
-  e.preventDefault();
-  $('auth-go').disabled = true;
-  $('auth-msg').textContent = '';
-  const login = { email: $('email').value.trim(), password: $('pw').value };
-  const { data, error } = joining
-    ? await db.auth.signUp({ ...login, options: { data: { name: $('nick').value.trim() } } })
-    : await db.auth.signInWithPassword(login);
-  $('auth-go').disabled = false;
-  if (error) return $('auth-msg').textContent = AUTH_ERRORS[error.code] || '연결하지 못했어요. 잠시 뒤에 다시 해주세요.';
-  if (!data.session) return $('auth-msg').textContent = '확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.';
-  $('pw').value = '';
-  enter();
-});
-// Supabase에서 켜 둔 간편 로그인만 버튼을 보여준다.
+// Supabase에서 꺼 둔 간편 로그인은 버튼을 감춘다.
 async function drawSocial() {
   try {
     const res = await fetch(`${API}/auth/v1/settings`, { headers: { apikey: KEY } });
     const { external } = await res.json();
     ['google', 'kakao'].forEach(id => { $(id).hidden = !external[id]; });
-    $('social').hidden = !external.google && !external.kakao;
-  } catch { /* 이메일 로그인은 그대로 쓸 수 있다 */ }
+  } catch { /* 확인하지 못하면 버튼을 둘 다 둔다 */ }
 }
 ['google', 'kakao'].forEach(provider => $(provider).addEventListener('click', async () => {
+  $('auth-msg').textContent = '';
   const { error } = await db.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } });
   if (error) $('auth-msg').textContent = '연결하지 못했어요. 잠시 뒤에 다시 해주세요.';
 }));
@@ -428,7 +386,6 @@ async function logout() {
   $('job').disabled = false;
   $('find').value = '';
   ['rec-list', 'mem-list'].forEach(id => $(id).replaceChildren());
-  setJoining(false);
   show('auth');
 }
 $('logout').addEventListener('click', logout);
@@ -736,7 +693,7 @@ drawSocial();
 enter().then(() => {
   if (!socialFailed) return;
   history.replaceState(null, '', location.pathname);
-  if (!me) $('auth-msg').textContent = '간편 로그인을 마치지 못했어요. 다시 해주세요.';
+  if (!me) $('auth-msg').textContent = '로그인을 마치지 못했어요. 다시 해주세요.';
 });
 }
 </script>

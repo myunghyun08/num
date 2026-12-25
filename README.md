@@ -7,5 +7,6 @@ djawk wjwkd fltmxm wlrdjq wlrdjqdlqfurzks
 공감타로 수비학 탄생수 사이트. `index.html`을 GitHub Pages가 그대로 보여준다.
 
 - 로그인, 회원 승인, 기록은 Supabase가 맡고, 구조와 보안 규칙은 `supabase/migrations`에 있다.
+- 로그인은 구글과 카카오만 받는다. 이메일과 비밀번호로 가입하는 요청은 데이터베이스에서 막는다.
 - `index.html`에 있는 키는 공개용(publishable)이다. 비밀 키는 저장소에 넣지 않는다.
 - 관리자는 화면에서 바꿀 수 없고 Supabase에서 `profiles.is_admin`으로 정한다.
