@@ -90,6 +90,9 @@ dialog p{color:var(--soft);font-size:15px;margin-bottom:12px}
 .box p{margin:6px 0 16px;color:var(--soft)}
 .box b{font-size:19px}
 #mine{margin:0 0 30px}
+#r-traits{grid-column:1/-1;border-top:1px solid #a14a5e;padding-top:32px}
+#r-traits b{display:block;margin-top:16px;color:var(--sun)}
+#r-traits p{font-size:17px}
 #deep{grid-column:1/-1;border-top:1px solid #a14a5e;padding-top:32px}
 #deep article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:8px 32px;padding:26px 0;border-bottom:1px solid #a14a5e}
 #deep h3{margin:0;font:700 28px/1.2 "Gowun Batang","Nanum Myeongjo",serif;color:var(--sun)}
@@ -161,7 +164,6 @@ footer{background:var(--deep)}
       <div id="social">
         <button id="google" type="button">구글로 계속하기</button>
         <button id="kakao" type="button">카카오로 계속하기</button>
-        <button id="guest" class="line" type="button">게스트로 한 번 보기</button>
       </div>
       <p id="auth-msg" class="msg" role="alert"></p>
       <p class="fine">구글이나 카카오로 계속하면 <a href="terms.html">이용약관</a>과 <a href="privacy.html">개인정보처리방침</a>에 동의하는 것으로 봐요.</p>
@@ -282,6 +284,7 @@ footer{background:var(--deep)}
       <div class="acts">
         <button id="photo" type="button">사진으로 저장</button>
         <button id="keep" class="line" type="button">기록에 저장</button>
+        <button id="steps" class="line" type="button"></button>
         <button id="again" class="line" type="button">다시 입력하기</button>
       </div>
       <p id="keep-msg" class="msg" role="status"></p>
@@ -291,6 +294,7 @@ footer{background:var(--deep)}
         <p id="lock-msg" class="msg" role="alert"></p>
       </div>
     </div>
+    <div id="r-traits"></div>
     <div id="deep" hidden></div>
     <div id="talk" class="box" style="grid-column:1/-1" hidden><b>더 깊은 이야기가 궁금하다면</b><p id="talk-text" style="margin-bottom:0"></p></div>
   </section>
@@ -355,21 +359,33 @@ footer{background:var(--deep)}
 <script>
 {
 // ---- 계산 ----
-// 별자리: [이름, 시작 월, 시작 일, 원소, 궁정]. 날짜순이며, 1월 20일 이전은 마지막 줄(염소)에 속한다.
+// 별자리: [이름, 시작 월, 시작 일, 원소, 궁정]. 날짜는 공감타로 표를 따르고 private.court와 같아야 한다. 날짜순이며, 1월 20일 이전은 마지막 줄(염소)에 속한다.
 const SIGNS = [
   ['물병', 1, 20, '검', '왕'],
   ['물고기', 2, 19, '컵', '기사'],
   ['양', 3, 21, '지팡이', '여왕'],
   ['황소', 4, 20, '동전', '왕'],
   ['쌍둥이', 5, 21, '검', '기사'],
-  ['게', 6, 21, '컵', '여왕'],
+  ['게', 6, 22, '컵', '여왕'],
   ['사자', 7, 23, '지팡이', '왕'],
   ['처녀', 8, 23, '동전', '기사'],
-  ['천칭', 9, 23, '검', '여왕'],
+  ['천칭', 9, 24, '검', '여왕'],
   ['전갈', 10, 23, '컵', '왕'],
-  ['사수', 11, 22, '지팡이', '기사'],
-  ['염소', 12, 22, '동전', '여왕'],
+  ['사수', 11, 23, '지팡이', '기사'],
+  ['염소', 12, 25, '동전', '여왕'],
 ];
+// 기본 결과에 보여주는 성격: 원소는 [바탕, 타고난 점, 살펴볼 점]
+const SUITS = {
+  지팡이: ['불', '활동적이고 열정적이에요. 영감과 직관이 좋고, 마음먹은 일은 빠르게 밀고 나가요.', '급하면 욱하거나 말이 너무 곧게 나갈 수 있어요.'],
+  컵: ['물', '사랑과 우정, 사람 사이의 관계를 소중히 여겨요. 섬세하고 배려심이 깊으며 상상력이 풍부해요.', '상대에게 맞추고 하나하나 챙기다 마음이 힘들어지고, 미련이 오래 남을 수 있어요.'],
+  동전: ['흙', '현실적이고 안정을 중요하게 여겨요. 재물 감각과 기술이 있고, 맡은 일을 잘하려는 마음이 커요.', '애정 표현이 서툴고 진행이 느린 편이에요. 욕심이 앞설 때도 있어요.'],
+  검: ['공기', '이성적이고 논리적이에요. 차분하게 생각하고, 판단과 결정이 분명해요.', '예민하거나 냉정해 보일 수 있고, 한번 마음이 떠나면 돌아서는 것은 한순간이에요.'],
+};
+const RANKS = {
+  기사: '활동적이고 도전정신과 모험심이 있어요. 자기 목표를 확실히 알고 끝까지 이겨 나가요.',
+  여왕: '받아주는 마음이 넓고 모성애가 있어요. 친근한 지도자로 내 자리를 책임지며, 가족과 일을 함께 걱정해요.',
+  왕: '책임감과 리더십이 있어요. 자신감 있게 원하는 것을 이루고, 자기 뜻대로 해야 마음이 놓여요.',
+};
 const digits = s => [...String(s)].map(Number);
 const sum = a => a.reduce((x, y) => x + y, 0);
 
@@ -448,7 +464,6 @@ const fields = ['name', 'job', 'year', 'month', 'day'];
 let me = null;       // 로그인한 회원
 let current = null;  // 결과 화면에 떠 있는 입력값
 let records = [];
-let guest = false;   // 로그인 없이 한 번 보는 손님
 let self = null;     // 회원 본인의 이름과 생년월일
 let fixing = false;  // 내 정보를 적거나 고치는 중
 let coins = 0;
@@ -458,8 +473,8 @@ let opened = new Set(); // 코인을 내고 연 생년월일
 const dayKey = r => [r.y, r.m, r.d].join('-');
 const isSelf = r => !!self && dayKey(r) === dayKey(self);
 const free = () => me?.status === 'approved'; // 상담사 회원과 관리자는 모든 결과가 무료다
-const canDeep = r => free() || (!guest && opened.has(dayKey(r))); // 자세한 풀이
-const canSee = r => guest || isSelf(r) || canDeep(r);             // 기본 결과
+const canDeep = r => free() || opened.has(dayKey(r)); // 자세한 풀이
+const canSee = r => isSelf(r) || canDeep(r);             // 기본 결과
 const won = n => `${n.toLocaleString('ko-KR')}원`;
 const when = t => new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const keepLocal = { // 저장이 막힌 브라우저에서도 멈추지 않게
@@ -478,7 +493,7 @@ $('signs').innerHTML = SIGNS.map(([name, m, d, suit, rank], i) => {
 // 화면 바꾸기
 function show(view) {
   VIEWS.forEach(v => { $(v).hidden = v !== view; });
-  $('nav').hidden = guest || ['loading', 'auth', 'wait'].includes(view);
+  $('nav').hidden = ['loading', 'auth', 'wait'].includes(view);
   document.querySelector('footer').hidden = !['ask', 'result'].includes(view);
   document.querySelectorAll('[data-view]').forEach(b =>
     b.setAttribute('aria-current', b.dataset.view === (view === 'result' ? 'ask' : view)));
@@ -494,7 +509,6 @@ async function enter() {
   const { data, error } = await db.from('profiles').select('id,name,email,status,is_admin,applied_at,no_ads').eq('id', session.user.id).maybeSingle();
   me = data;
   if (['approved', 'pending'].includes(me?.status)) {
-    guest = false;
     try { await loadMine(); } catch {
       $('wait-title').textContent = '연결하지 못했어요';
       $('wait-text').textContent = '인터넷 연결을 확인하고 다시 확인하기를 눌러주세요.';
@@ -512,7 +526,7 @@ async function enter() {
 }
 async function loadMine() { // 회원 상태, 내 생년월일, 코인, 연 결과
   const [a, b, c, d] = await Promise.all([
-    db.from('selves').select('name,year,month,day').maybeSingle(),
+    db.from('selves').select('name,year,month,day,changed').maybeSingle(),
     db.from('wallets').select('balance').eq('user_id', me.id).maybeSingle(),
     db.from('unlocks').select('name,year,month,day').order('created_at', { ascending: false }),
     db.from('profiles').select('status,applied_at,no_ads').eq('id', me.id).single(),
@@ -520,7 +534,7 @@ async function loadMine() { // 회원 상태, 내 생년월일, 코인, 연 결�
   if (a.error || b.error || c.error || d.error) throw new Error('불러오기 실패');
   Object.assign(me, d.data);
   $('nav-records').hidden = !free();
-  self = a.data && { name: a.data.name, job: '', y: a.data.year, m: a.data.month, d: a.data.day };
+  self = a.data && { name: a.data.name, job: '', y: a.data.year, m: a.data.month, d: a.data.day, changed: a.data.changed };
   past = c.data.map(u => ({ name: u.name, job: '', y: u.year, m: u.month, d: u.day }));
   opened = new Set(past.map(dayKey));
   setCoins(b.data?.balance ?? 0);
@@ -545,17 +559,11 @@ async function drawSocial() {
   const { error } = await db.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } });
   if (error) $('auth-msg').textContent = '연결하지 못했어요. 잠시 뒤에 다시 해주세요.';
 }));
-$('guest').addEventListener('click', () => {
-  if (keepLocal.get('guest-used')) return $('auth-msg').textContent = '게스트 보기는 한 번만 할 수 있어요. 로그인하면 내 결과를 무료로 볼 수 있어요.';
-  $('auth-msg').textContent = '';
-  guest = true;
-  go('ask');
-});
 async function logout() {
   if (me?.is_admin) await pushStop().catch(() => {});
   await db.auth.signOut({ scope: 'local' });
   me = current = self = null;
-  guest = fixing = false;
+  fixing = false;
   opened = new Set();
   past = [];
   setCoins(0);
@@ -587,21 +595,21 @@ function check(p = '') { // p: 칸 id의 앞부분. 수정 창은 'e-'
 }
 $('job-later').addEventListener('change', e => { $('job').disabled = e.target.checked; });
 function drawAsk() {
-  const first = !guest && !free() && !self;
+  const first = !free() && !self;
   const mine = first || fixing; // 지금 적는 칸이 내 정보인지
-  $('ask-lead').textContent = guest ? '로그인 없이 기본 결과를 한 번 볼 수 있어요.'
-    : first ? '먼저 내 생년월일을 알려주세요. 내 기본 결과는 무료예요.'
+  $('ask-lead').textContent = first ? '먼저 내 생년월일을 알려주세요. 내 기본 결과는 무료예요.'
+    : fixing ? '생년월일은 한 번만 고칠 수 있어요. 맞는지 확인해 주세요.'
     : '양력 생년월일로 탄생수 세 개와 별자리, 궁정 카드를 알려드려요.';
   $('mine').hidden = !self || fixing || free();
   if (self) {
     $('mine-name').textContent = self.name;
     $('mine-birth').textContent = birthText(self);
-    $('mine-fix').hidden = opened.has(dayKey(self));
+    $('mine-fix').hidden = self.changed || opened.has(dayKey(self));
   }
   $('form-title').hidden = free() || !self;
   $('form-title').textContent = fixing ? '내 정보 고치기' : '다른 사람 결과 보기';
   $('job-row').hidden = !free();
-  $('ask-go').textContent = fixing ? '저장하고 결과 보기' : guest || mine || free() ? '결과 보기' : '다음 (2코인)';
+  $('ask-go').textContent = fixing ? '저장하고 결과 보기' : mine || free() ? '결과 보기' : '다음 (2코인)';
   const others = past.filter(p => !isSelf(p));
   $('past').hidden = free() || !others.length;
   $('past-list').replaceChildren(...others.map(p => {
@@ -621,6 +629,17 @@ $('mine-fix').addEventListener('click', () => {
   [$('year').value, $('month').value, $('day').value] = [self.y, self.m, self.d];
   $('name').focus();
 });
+// 계산 과정은 숨겨 두고, 상담사 회원만 켜고 끌 수 있다. 고른 상태는 이 기기에 남는다.
+function drawSteps() {
+  const on = free() && keepLocal.get('steps') === '1';
+  $('steps').hidden = !free();
+  $('steps').textContent = on ? '계산 과정 숨기기' : '계산 과정 보기';
+  $('r-nums').querySelectorAll('.step').forEach(el => { el.hidden = !on; });
+}
+$('steps').addEventListener('click', () => {
+  keepLocal.set('steps', keepLocal.get('steps') === '1' ? '0' : '1');
+  drawSteps();
+});
 const birthText = r => `양력 ${r.y}년 ${r.m}월 ${r.d}일${r.job ? ` · ${r.job}` : ''}`;
 function openResult(r, saved) {
   current = r;
@@ -629,16 +648,19 @@ function openResult(r, saved) {
   $('r-name').textContent = r.name;
   $('r-birth').textContent = birthText(r);
   $('r-nums').innerHTML = birthNumbers(r.y, r.m, r.d).map((n, k) =>
-    `<li><div class="num">${n.value}</div><div><b>탄생수 ${k + 1}</b><span>${n.steps}</span></div></li>`).join('');
+    `<li><div class="num">${n.value}</div><div><b>탄생수 ${k + 1}</b><span class="step">${n.steps}</span></div></li>`).join('');
   $('r-sign').textContent = `${sign}자리`;
   $('r-suit').textContent = suit;
   $('r-rank').textContent = rank;
+  const [base, good, care] = SUITS[suit];
+  $('r-traits').replaceChildren(make('h2', '타고난 성격'),
+    make('b', `${suit}, ${base}의 원소`), make('p', good), make('p', care), make('b', `${rank}의 자리`), make('p', RANKS[rank]));
+  drawSteps();
   const see = canSee(r);
-  ['r-nums', 'r-info'].forEach(id => { $(id).hidden = !see; });
+  ['r-nums', 'r-info', 'r-traits'].forEach(id => { $(id).hidden = !see; });
   $('card').innerHTML = see ? cardSVG(suit, rank, sign) : BACK;
-  $('photo').hidden = guest || !see;
+  $('photo').hidden = !see;
   $('keep').hidden = !free() || saved;
-  $('again').textContent = guest ? '처음으로' : '다시 입력하기';
   $('deep').hidden = true;
   $('deep').replaceChildren();
   $('talk').hidden = free() || !site?.contact;
@@ -655,27 +677,19 @@ $('form').addEventListener('submit', async e => {
   e.preventDefault();
   const r = check();
   if (!r) return;
-  if (guest) {
-    keepLocal.set('guest-used', '1');
-    r.job = '';
-    return openResult(r, false);
-  }
   if (!free() && (!self || fixing)) {
     $('ask-go').disabled = true;
     const { error } = await db.rpc('save_self', { new_name: r.name, y: r.y, m: r.m, d: r.d });
     $('ask-go').disabled = false;
-    if (error) return $('err').textContent = '저장하지 못했어요. 다시 눌러주세요.';
-    self = { ...r, job: '' };
+    if (error) return $('err').textContent = /self_locked/.test(error.message) ? '생년월일은 한 번만 고칠 수 있어서 더 바꿀 수 없어요.' : '저장하지 못했어요. 다시 눌러주세요.';
+    self = { ...r, job: '', changed: !!self && (self.changed || dayKey(self) !== dayKey(r)) };
     fixing = false;
     $('form').reset();
     return openResult(self, false);
   }
   openResult(r, false);
 });
-$('again').addEventListener('click', () => {
-  if (guest) { guest = false; $('form').reset(); return show('auth'); }
-  go('ask');
-});
+$('again').addEventListener('click', () => go('ask'));
 
 // ---- 자세한 풀이 ----
 const BACK = '<svg viewBox="0 0 240 400" role="img" aria-label="뒤집힌 카드"><rect width="240" height="400" rx="14" fill="#fffaf0"/><rect x="12" y="12" width="216" height="376" rx="8" fill="#520a1d"/><path d="M120 80l28 92 56 28-56 28-28 92-28-92-56-28 56-28z" fill="none" stroke="#ffd84d" stroke-width="3"/><circle cx="120" cy="200" r="34" fill="#ffd84d"/><circle cx="133" cy="192" r="29" fill="#520a1d"/></svg>';
@@ -683,12 +697,6 @@ function drawLock(r) {
   const price = isSelf(r) ? 1 : 2;
   $('lock').hidden = canDeep(r);
   $('lock-msg').textContent = '';
-  if (guest) {
-    $('lock-title').textContent = '이 숫자가 말하는 나는 어떤 사람일까요?';
-    $('lock-text').textContent = '로그인하면 내 결과를 언제든 무료로 보고, 자세한 풀이도 열 수 있어요.';
-    $('lock-go').textContent = '로그인하기';
-    return;
-  }
   $('lock-title').textContent = price === 1 ? '자세한 풀이 보기' : `${r.name}님의 결과 보기`;
   $('lock-text').textContent = `${price === 1 ? '탄생수 세 개와 궁정 카드가 말하는 성향, 잘하는 것, 살펴볼 것, 조언을 읽어보세요.'
     : '탄생수, 별자리, 궁정 카드와 자세한 풀이를 모두 볼 수 있어요.'} 지금 ${coins}코인이 있어요. 열고 나면 이 코인은 환불되지 않아요.`;
@@ -696,7 +704,6 @@ function drawLock(r) {
 }
 $('lock-go').addEventListener('click', async () => {
   const r = current;
-  if (guest) { guest = false; return show('auth'); }
   const price = isSelf(r) ? 1 : 2;
   if (coins < price) return go('shop');
   $('lock-go').disabled = true;
