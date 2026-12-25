@@ -76,6 +76,9 @@ dialog{width:min(92vw,460px);max-height:94vh;padding:16px;border:0;border-radius
 dialog::backdrop{background:#1c040bcc}
 dialog img{display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;border-radius:6px}
 dialog p{color:var(--soft);font-size:15px;margin-bottom:12px}
+#social{display:grid;gap:10px;margin-top:22px;padding-top:22px;border-top:1px solid #a14a5e}
+#google{background:#fff;color:#1f1f1f}
+#kakao{background:#fee500;color:#191600}
 a.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:8px;background:var(--sun);color:var(--dark);font-size:18px;font-weight:600;text-decoration:none}
 
 .birth{color:var(--soft);font-size:18px;margin-top:8px}
@@ -126,6 +129,10 @@ footer{background:var(--deep)}
         <button id="auth-go">로그인</button>
       </form>
       <button id="auth-swap" class="line gap" type="button">가입 신청하기</button>
+      <div id="social" hidden>
+        <button id="google" type="button" hidden>구글로 계속하기</button>
+        <button id="kakao" type="button" hidden>카카오로 계속하기</button>
+      </div>
     </div>
     <div class="fan" aria-hidden="true"></div>
   </section>
@@ -313,7 +320,10 @@ ${sign ? `<text x="120" y="382" text-anchor="middle" font-size="15" fill="#6e102
 
 // ---- 화면 ----
 // 아래 키는 공개용이다. 데이터 접근은 supabase/migrations의 행 단위 보안 규칙이 막는다.
-const db = supabase.createClient('https://ingqlspgxwgxivdzgacg.supabase.co', 'sb_publishable__0-imYgPeA2OEiZ8BTeB6Q_c5wBPWkU');
+const API = 'https://ingqlspgxwgxivdzgacg.supabase.co';
+const KEY = 'sb_publishable__0-imYgPeA2OEiZ8BTeB6Q_c5wBPWkU';
+const socialFailed = /[#?&]error=/.test(location.href); // 간편 로그인을 취소했거나 실패하고 돌아온 경우
+const db = supabase.createClient(API, KEY);
 const $ = id => document.getElementById(id);
 const make = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
 const VIEWS = ['loading', 'auth', 'wait', 'ask', 'result', 'records', 'members'];
@@ -373,7 +383,7 @@ async function enter() {
     return go(me.is_admin && location.hash === '#members' ? 'members' : 'ask');
   }
   const [title, text] = error ? ['연결하지 못했어요', '인터넷 연결을 확인하고 다시 확인하기를 눌러주세요.']
-    : me?.status === 'pending' ? ['승인을 기다리고 있어요', `${me.email}로 가입 신청이 들어갔어요. 관리자가 승인하면 바로 쓸 수 있어요.`]
+    : me?.status === 'pending' ? ['승인을 기다리고 있어요', `${me.email ? `${me.email}로 ` : ''}가입 신청이 들어갔어요. 관리자가 승인하면 바로 쓸 수 있어요.`]
     : ['이용할 수 없는 계정이에요', '관리자에게 문의해 주세요.'];
   $('wait-title').textContent = title;
   $('wait-text').textContent = text;
@@ -394,6 +404,19 @@ $('auth-form').addEventListener('submit', async e => {
   $('pw').value = '';
   enter();
 });
+// Supabase에서 켜 둔 간편 로그인만 버튼을 보여준다.
+async function drawSocial() {
+  try {
+    const res = await fetch(`${API}/auth/v1/settings`, { headers: { apikey: KEY } });
+    const { external } = await res.json();
+    ['google', 'kakao'].forEach(id => { $(id).hidden = !external[id]; });
+    $('social').hidden = !external.google && !external.kakao;
+  } catch { /* 이메일 로그인은 그대로 쓸 수 있다 */ }
+}
+['google', 'kakao'].forEach(provider => $(provider).addEventListener('click', async () => {
+  const { error } = await db.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } });
+  if (error) $('auth-msg').textContent = '연결하지 못했어요. 잠시 뒤에 다시 해주세요.';
+}));
 async function logout() {
   if (me?.is_admin) await pushStop().catch(() => {});
   await db.auth.signOut({ scope: 'local' });
@@ -561,7 +584,7 @@ async function loadMembers() {
   $('mem-list').replaceChildren(...data.map(p => {
     const li = make('li');
     const who = make('div', '', 'who');
-    who.append(make('b', p.name || p.email), make('small', p.email));
+    who.append(make('b', p.name || p.email || '이름 없음'), make('small', p.email || '간편 로그인'));
     li.append(who, make('span', p.is_admin ? '관리자' : STATUS[p.status]));
     const set = (label, status, cls) => {
       const b = make('button', label, cls);
@@ -708,7 +731,12 @@ $('photo').addEventListener('click', async () => {
 });
 $('shot-close').addEventListener('click', () => $('shot').close());
 
-enter();
+drawSocial();
+enter().then(() => {
+  if (!socialFailed) return;
+  history.replaceState(null, '', location.pathname);
+  if (!me) $('auth-msg').textContent = '간편 로그인을 마치지 못했어요. 다시 해주세요.';
+});
 }
 </script>
 </body>
