@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>공감타로 수비학 탄생수</title>
 <meta name="description" content="이름과 양력 생년월일로 탄생수, 별자리, 궁정 카드를 알려주는 공감타로 회원용 사이트">
+<meta name="theme-color" content="#520a1d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
@@ -35,6 +39,10 @@ legend{padding:0;font-weight:600;margin-bottom:6px}
 button{min-height:52px;padding:0 26px;border:0;border-radius:8px;background:var(--sun);color:var(--dark);font:inherit;font-size:18px;font-weight:600;cursor:pointer}
 button:hover{background:#ffe588}
 form button{width:100%}
+.acts button{width:auto}
+.later{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;font-weight:400;cursor:pointer}
+.later input{width:20px;height:20px;margin:0;accent-color:var(--sun)}
+input:disabled{opacity:.55}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 .fan{position:relative;width:100%;max-width:470px;aspect-ratio:1/.8;margin:auto}
@@ -140,6 +148,8 @@ footer{background:var(--deep)}
   <section id="members" class="wrap" hidden>
     <h1>회원 승인</h1>
     <p class="lead">승인한 사람만 사이트를 쓸 수 있어요. 회원의 기록은 관리자에게도 보이지 않아요.</p>
+    <button id="push" type="button" hidden></button>
+    <p id="push-msg" class="msg" role="status"></p>
     <p id="mem-msg" class="msg" role="status"></p>
     <ul id="mem-list" class="list"></ul>
   </section>
@@ -151,7 +161,8 @@ footer{background:var(--deep)}
       <form id="form" novalidate>
         <label for="name">이름</label>
         <input id="name" maxlength="30" autocomplete="name" placeholder="이름을 적어주세요">
-        <div class="gap"><label for="job">직업 (선택)</label><input id="job" maxlength="30" autocomplete="organization-title" placeholder="직업을 적어주세요"></div>
+        <div class="gap"><label for="job">직업</label><input id="job" maxlength="30" autocomplete="organization-title" placeholder="직업을 적어주세요">
+          <label class="later"><input id="job-later" type="checkbox">직업은 나중에 입력할게요</label></div>
         <fieldset>
           <legend>양력 생년월일</legend>
           <div class="date">
@@ -191,6 +202,24 @@ footer{background:var(--deep)}
   <h2>별자리와 궁정 카드</h2>
   <ul id="signs"></ul>
 </div></footer>
+
+<dialog id="edit" aria-labelledby="edit-title">
+  <h2 id="edit-title">기록 수정</h2>
+  <form id="edit-form" novalidate>
+    <div class="gap"><label for="e-name">이름</label><input id="e-name" maxlength="30" autocomplete="off"></div>
+    <div class="gap"><label for="e-job">직업</label><input id="e-job" maxlength="30" autocomplete="off" placeholder="나중에 적어도 돼요"></div>
+    <fieldset>
+      <legend>양력 생년월일</legend>
+      <div class="date">
+        <div><input id="e-year" inputmode="numeric" maxlength="4" autocomplete="off"><label for="e-year">년</label></div>
+        <div><input id="e-month" inputmode="numeric" maxlength="2" autocomplete="off"><label for="e-month">월</label></div>
+        <div><input id="e-day" inputmode="numeric" maxlength="2" autocomplete="off"><label for="e-day">일</label></div>
+      </div>
+    </fieldset>
+    <p id="e-err" class="msg" role="alert"></p>
+    <div class="acts"><button id="edit-save">수정 저장</button><button id="edit-close" class="line" type="button">취소</button></div>
+  </form>
+</dialog>
 
 <dialog id="shot" aria-label="결과 사진">
   <img id="shot-img" alt="결과 사진">
@@ -340,7 +369,8 @@ async function enter() {
   me = data;
   if (me?.status === 'approved') {
     $('nav-members').hidden = !me.is_admin;
-    return show('ask');
+    countWaiting();
+    return go(me.is_admin && location.hash === '#members' ? 'members' : 'ask');
   }
   const [title, text] = error ? ['연결하지 못했어요', '인터넷 연결을 확인하고 다시 확인하기를 눌러주세요.']
     : me?.status === 'pending' ? ['승인을 기다리고 있어요', `${me.email}로 가입 신청이 들어갔어요. 관리자가 승인하면 바로 쓸 수 있어요.`]
@@ -365,10 +395,13 @@ $('auth-form').addEventListener('submit', async e => {
   enter();
 });
 async function logout() {
+  if (me?.is_admin) await pushStop().catch(() => {});
   await db.auth.signOut({ scope: 'local' });
   me = current = null;
+  showWaiting(0);
   records = [];
   $('form').reset();
+  $('job').disabled = false;
   $('find').value = '';
   ['rec-list', 'mem-list'].forEach(id => $(id).replaceChildren());
   setJoining(false);
@@ -379,15 +412,20 @@ $('wait-out').addEventListener('click', logout);
 $('recheck').addEventListener('click', enter);
 
 // ---- 계산 ----
-function check() {
-  const name = $('name').value.trim();
-  const [y, m, d] = ['year', 'month', 'day'].map(id => /^\d+$/.test($(id).value.trim()) ? Number($(id).value) : 0);
-  if (!name) return { bad: 'name', msg: '이름을 입력해주세요.' };
-  if (!y) return { bad: 'year', msg: '태어난 년도를 숫자로 입력해주세요.' };
-  if (m < 1 || m > 12) return { bad: 'month', msg: '월은 1부터 12까지 입력해주세요.' };
-  if (d < 1 || d > daysIn(y, m)) return { bad: 'day', msg: `${y}년 ${m}월은 1일부터 ${daysIn(y, m)}일까지 있어요.` };
-  return { name, job: $('job').value.trim(), y, m, d };
+function check(p = '') { // p: 칸 id의 앞부분. 수정 창은 'e-'
+  const name = $(p + 'name').value.trim();
+  const [y, m, d] = ['year', 'month', 'day'].map(id => /^\d+$/.test($(p + id).value.trim()) ? Number($(p + id).value) : 0);
+  let bad, msg = '';
+  if (!name) [bad, msg] = ['name', '이름을 입력해주세요.'];
+  else if (!y) [bad, msg] = ['year', '태어난 년도를 숫자로 입력해주세요.'];
+  else if (m < 1 || m > 12) [bad, msg] = ['month', '월은 1부터 12까지 입력해주세요.'];
+  else if (d < 1 || d > daysIn(y, m)) [bad, msg] = ['day', `${y}년 ${m}월은 1일부터 ${daysIn(y, m)}일까지 있어요.`];
+  fields.forEach(id => $(p + id).setAttribute('aria-invalid', id === bad));
+  $(p + 'err').textContent = msg;
+  if (bad) return $(p + bad).focus();
+  return { name, job: $(p + 'job').disabled ? '' : $(p + 'job').value.trim(), y, m, d };
 }
+$('job-later').addEventListener('change', e => { $('job').disabled = e.target.checked; });
 const birthText = r => `양력 ${r.y}년 ${r.m}월 ${r.d}일${r.job ? ` · ${r.job}` : ''}`;
 function openResult(r, saved) {
   current = r;
@@ -411,9 +449,7 @@ function openResult(r, saved) {
 $('form').addEventListener('submit', e => {
   e.preventDefault();
   const r = check();
-  fields.forEach(id => $(id).setAttribute('aria-invalid', id === r.bad));
-  $('err').textContent = r.msg || '';
-  if (r.bad) $(r.bad).focus(); else openResult(r, false);
+  if (r) openResult(r, false);
 });
 $('again').addEventListener('click', () => { show('ask'); $('name').focus(); });
 
@@ -454,6 +490,8 @@ function drawRecords() {
       make('small', `${sign}자리 · ${suit} ${rank}`));
     const open = make('button', '보기');
     open.onclick = () => openResult(r, true);
+    const fix = make('button', r.job ? '수정' : '직업 입력', 'line');
+    fix.onclick = () => openEdit(row);
     const del = make('button', '삭제', 'line');
     del.onclick = async () => {
       if (!del.dataset.sure) {
@@ -468,13 +506,48 @@ function drawRecords() {
       records = records.filter(x => x !== row);
       drawRecords();
     };
-    li.append(who, got, open, del);
+    li.append(who, got, open, fix, del);
     return li;
   }));
 }
 $('find').addEventListener('input', drawRecords);
 
+let editing = null;
+function openEdit(row) {
+  editing = row;
+  fields.forEach(id => { $('e-' + id).value = row[id]; $('e-' + id).setAttribute('aria-invalid', false); });
+  $('e-err').textContent = '';
+  $('edit').showModal();
+  $(row.job ? 'e-name' : 'e-job').focus();
+}
+$('edit-close').addEventListener('click', () => $('edit').close());
+$('edit-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = check('e-');
+  if (!r) return;
+  const row = editing;
+  const change = { name: r.name, job: r.job, year: r.y, month: r.m, day: r.d };
+  $('edit-save').disabled = true;
+  const { data, error } = await db.from('records').update(change).eq('id', row.id).select('id');
+  $('edit-save').disabled = false;
+  if (error || !data.length) return $('e-err').textContent = '수정하지 못했어요. 다시 눌러주세요.';
+  Object.assign(row, change);
+  $('edit').close();
+  drawRecords();
+});
+
 // ---- 회원 승인 (관리자) ----
+function showWaiting(n) {
+  $('nav-members').textContent = n ? `회원 승인 ${n}` : '회원 승인';
+  $('nav-members').setAttribute('aria-label', n ? `회원 승인, 대기 ${n}명` : '회원 승인');
+}
+async function countWaiting() {
+  if (!me?.is_admin || document.hidden) return;
+  const { count, error } = await db.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'pending');
+  if (!error) showWaiting(count);
+}
+setInterval(countWaiting, 60000);
+document.addEventListener('visibilitychange', countWaiting);
 const STATUS = { pending: '승인 대기', approved: '승인됨', blocked: '차단됨' };
 async function loadMembers() {
   $('mem-msg').textContent = '불러오는 중이에요.';
@@ -482,7 +555,9 @@ async function loadMembers() {
   if (error) return $('mem-msg').textContent = '회원을 불러오지 못했어요. 위의 회원 승인을 다시 눌러주세요.';
   const order = ['pending', 'approved', 'blocked'];
   data.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
-  $('mem-msg').textContent = `승인 대기 ${data.filter(p => p.status === 'pending').length}명`;
+  const waiting = data.filter(p => p.status === 'pending').length;
+  $('mem-msg').textContent = `승인 대기 ${waiting}명`;
+  showWaiting(waiting);
   $('mem-list').replaceChildren(...data.map(p => {
     const li = make('li');
     const who = make('div', '', 'who');
@@ -506,11 +581,76 @@ async function loadMembers() {
     return li;
   }));
 }
-document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
-  show(b.dataset.view);
-  if (b.dataset.view === 'records') loadRecords();
-  if (b.dataset.view === 'members') loadMembers();
-}));
+function go(view) {
+  show(view);
+  if (view === 'records') loadRecords();
+  if (view === 'members') { loadMembers(); drawPush(); }
+}
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+
+// ---- 가입 신청 알림 (관리자) ----
+// 서명용 공개 키. 짝이 되는 비밀 키는 Supabase 안에만 있다.
+const PUSH_KEY = 'BMydcbsvQyvArYCU5O03Vxp7GIB5SGnNRLJgGV3QUy0eAelogji8wCZYAEtyDSvtgFHwBFU1uff7Xi5R4-9VI5Y';
+const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const worker = canPush ? navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).catch(() => null) : Promise.resolve(null);
+if (canPush) navigator.serviceWorker.addEventListener('message', e => {
+  if (e.data === 'members' && me?.is_admin) go('members');
+});
+let pushOn = false;
+async function pushSaved(sub) { // 이 기기가 지금 로그인한 관리자의 알림 기기로 등록돼 있는지
+  const { data, error } = await db.from('push_subscriptions').select('endpoint').eq('endpoint', sub.endpoint);
+  if (error) throw error;
+  return data.length > 0;
+}
+async function drawPush(note = '') {
+  $('push').hidden = !canPush;
+  if (!canPush) {
+    $('push-msg').textContent = /iPhone|iPad/.test(navigator.userAgent)
+      ? '아이폰에서 알림을 받으려면 사파리의 공유 버튼에서 홈 화면에 추가를 누르고, 홈 화면의 공감타로를 열어주세요.'
+      : '이 브라우저는 알림을 받을 수 없어요. 크롬이나 엣지에서 열어주세요.';
+    return;
+  }
+  try {
+    const sub = await (await worker)?.pushManager.getSubscription();
+    pushOn = !!sub && Notification.permission === 'granted' && await pushSaved(sub);
+  } catch { pushOn = false; }
+  $('push').textContent = pushOn ? '이 기기 알림 끄기' : '가입 신청 알림 켜기';
+  $('push').className = pushOn ? 'line' : '';
+  $('push-msg').textContent = note || (pushOn ? '새 가입 신청이 오면 이 기기로 알려드려요.' : '');
+}
+async function pushStart() {
+  if (await Notification.requestPermission() !== 'granted')
+    return '알림이 막혀 있어요. 브라우저 설정에서 이 사이트의 알림을 허용해 주세요.';
+  const reg = await worker;
+  let sub = await reg.pushManager.getSubscription();
+  // 같은 기기에서 다른 관리자가 켠 적이 있으면 새 주소로 다시 등록한다.
+  for (let i = 0; i < 2; i++) {
+    sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: PUSH_KEY });
+    if (await pushSaved(sub)) break;
+    const { error } = await db.from('push_subscriptions').insert({ endpoint: sub.endpoint });
+    if (!error) break;
+    await sub.unsubscribe();
+    sub = null;
+  }
+  if (!sub) throw new Error('알림 등록 실패');
+  await reg.showNotification('알림을 켰어요', { body: '새 가입 신청이 오면 이렇게 알려드려요.', icon: 'icons/icon-192.png', tag: 'signup' });
+  return '';
+}
+async function pushStop() {
+  const sub = await (await worker)?.pushManager.getSubscription();
+  if (!sub) return;
+  await db.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
+  await sub.unsubscribe();
+}
+$('push').addEventListener('click', async () => {
+  $('push').disabled = true;
+  let note = '';
+  try {
+    if (pushOn) await pushStop(); else note = await pushStart();
+  } catch { note = '알림을 바꾸지 못했어요. 다시 눌러주세요.'; }
+  await drawPush(note);
+  $('push').disabled = false;
+});
 
 // ---- 사진으로 저장 ----
 async function drawPhoto(r) {
