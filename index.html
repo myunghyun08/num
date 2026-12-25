@@ -37,13 +37,11 @@ button:hover{background:#ffe588}
 form button{width:100%}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 
-.fan{position:relative;width:100%;max-width:440px;aspect-ratio:1/.92;margin:auto}
-.fan svg{position:absolute;width:47%;left:26.5%;top:8%;transform-origin:50% 115%}
-.fan svg:nth-child(1){transform:rotate(-27deg)}
-.fan svg:nth-child(2){transform:rotate(-9deg)}
-.fan svg:nth-child(3){transform:rotate(9deg)}
-.fan svg:nth-child(4){transform:rotate(27deg)}
-#card svg{display:block;width:100%;max-width:330px;margin:auto}
+.fan{position:relative;width:100%;max-width:470px;aspect-ratio:1/.8;margin:auto}
+.fan>svg{position:absolute;width:39%;left:30.5%;top:5%;transform-origin:50% 140%}
+.fan>svg:nth-child(1){transform:rotate(-22deg)}
+.fan>svg:nth-child(3){transform:rotate(22deg)}
+#card>svg{display:block;width:100%;max-width:330px;margin:auto}
 
 .birth{color:var(--soft);font-size:18px;margin-top:8px}
 .nums{list-style:none;margin:24px 0;padding:0}
@@ -65,7 +63,7 @@ footer{background:var(--deep)}
 @media(max-width:640px){
   .split{grid-template-columns:minmax(0,1fr)}
   .fan{max-width:290px;order:-1}
-  #card svg{max-width:230px}
+  #card>svg{max-width:230px}
 }
 </style>
 </head>
@@ -199,7 +197,7 @@ ${sign ? `<text x="120" y="382" text-anchor="middle" font-size="15" fill="#6e102
 // ---- 화면 ----
 const $ = id => document.getElementById(id);
 const fields = ['name', 'year', 'month', 'day'];
-$('fan').innerHTML = [['검', '왕'], ['컵', '여왕'], ['지팡이', '기사'], ['동전', '왕']].map(c => cardSVG(...c)).join('');
+$('fan').innerHTML = [['검', '왕'], ['컵', '여왕'], ['지팡이', '기사']].map(c => cardSVG(...c)).join('');
 $('signs').innerHTML = SIGNS.map(([name, m, d, suit, rank], i) => {
   const [, nm, nd] = SIGNS[(i + 1) % 12];
   return `<li><b>${name}자리</b><span>${suit} ${rank}</span><small>${m}월 ${d}일 ~ ${nm}월 ${nd - 1}일</small></li>`;
