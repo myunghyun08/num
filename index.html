@@ -77,6 +77,21 @@ button:disabled{opacity:.6;cursor:default}
 .list .got{flex:1 1 210px}
 .list .got b{color:var(--sun);font-size:19px}
 .list button{min-height:44px;padding:0 16px;font-size:16px}
+#rec-tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.pick{display:flex;gap:4px;padding:4px;border-radius:10px;background:var(--deep)}
+.pick button{min-height:44px;padding:0 14px;font-size:16px;background:none;color:#fff}
+.pick button:hover{background:#7d2a40}
+.pick button[aria-pressed=true]{background:#fff;color:var(--dark)}
+.list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.list.grid li{align-content:flex-start;gap:8px;padding:18px;border:0;border-radius:12px;background:var(--deep)}
+.list.grid .who,.list.grid .got{flex:1 1 100%}
+.list.grid .got{margin-bottom:auto}
+.list.grid button{flex:1 1 auto;padding:0 6px}
+.list.grid button:first-of-type{flex-basis:100%}
+#rec-pages{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:24px}
+#rec-pages button{min-width:44px;min-height:44px;padding:0 10px;font-size:16px;background:none;color:#fff}
+#rec-pages button:hover:enabled{background:#7d2a40}
+#rec-pages button[aria-current=page]{background:var(--sun);color:var(--dark)}
 dialog{width:min(92vw,460px);max-height:94vh;padding:16px;border:0;border-radius:12px;background:var(--deep);color:#fff}
 dialog::backdrop{background:#1c040bcc}
 dialog img{display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;border-radius:6px}
@@ -148,6 +163,11 @@ footer{background:var(--deep)}
   .fan{max-width:290px;order:-1}
   #card>svg{max-width:230px}
   #deep article{grid-template-columns:minmax(0,1fr)}
+  .list.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .list.grid li{padding:14px 12px}
+  .list.grid button{font-size:15px}
+  #rec-pages{gap:2px}
+  #rec-pages button{min-width:40px;padding:0 8px}
 }
 </style>
 </head>
@@ -194,8 +214,13 @@ footer{background:var(--deep)}
     <p class="lead">내가 저장한 기록만 보여요.</p>
     <label for="find">이름이나 직업으로 찾기</label>
     <input id="find" type="search">
+    <div id="rec-tools" hidden>
+      <div class="pick" role="group" aria-label="한 쪽에 볼 개수"><button type="button" data-size="5">5개씩</button><button type="button" data-size="10">10개씩</button></div>
+      <div class="pick" role="group" aria-label="배열"><button type="button" data-shape="grid">바둑판</button><button type="button" data-shape="line">한 줄</button></div>
+    </div>
     <p id="rec-msg" class="msg" role="status"></p>
     <ul id="rec-list" class="list"></ul>
+    <nav id="rec-pages" aria-label="기록 쪽"></nav>
   </section>
 
   <section id="shop" class="wrap stack" hidden>
@@ -600,6 +625,9 @@ async function logout() {
   setCoins(0);
   showWaiting(0);
   records = [];
+  recView.page = 1;
+  $('rec-tools').hidden = true;
+  $('rec-pages').replaceChildren();
   drawDoor();
   $('form').reset();
   $('job').disabled = false;
@@ -796,11 +824,48 @@ async function loadRecords() {
   records = all;
   drawRecords();
 }
+const recView = { size: keepLocal.get('rec-size') === '10' ? 10 : 5, shape: keepLocal.get('rec-shape') === 'line' ? 'line' : 'grid', page: 1 };
+document.querySelectorAll('#rec-tools button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.size) {
+    const first = (recView.page - 1) * recView.size; // 보던 기록이 있는 쪽에 머문다
+    recView.size = Number(b.dataset.size);
+    recView.page = Math.floor(first / recView.size) + 1;
+    keepLocal.set('rec-size', b.dataset.size);
+  } else {
+    recView.shape = b.dataset.shape;
+    keepLocal.set('rec-shape', b.dataset.shape);
+  }
+  drawRecords();
+}));
+function drawPages(pages) {
+  const { page } = recView;
+  const button = (text, to, label) => {
+    const b = make('button', text);
+    b.type = 'button';
+    b.disabled = to < 1 || to > pages;
+    b.setAttribute('aria-label', label);
+    if (to === page) b.setAttribute('aria-current', 'page');
+    b.onclick = () => { recView.page = to; drawRecords(); $('rec-tools').scrollIntoView({ block: 'start' }); };
+    return b;
+  };
+  const from = Math.max(1, Math.min(page - 2, pages - 4)); // 번호는 다섯 개까지 보여준다
+  const near = Array.from({ length: Math.min(5, pages) }, (_, i) => from + i);
+  $('rec-pages').replaceChildren(...(pages < 2 ? [] : [button('이전', page - 1, '이전 쪽'),
+    ...near.map(n => button(String(n), n, `${n}쪽`)), button('다음', page + 1, '다음 쪽')]));
+}
 function drawRecords() {
   const q = $('find').value.trim().toLowerCase();
   const hits = records.filter(r => `${r.name} ${r.job}`.toLowerCase().includes(q));
   $('rec-msg').textContent = !records.length ? '아직 저장한 기록이 없어요.' : q ? `${records.length}개 중 ${hits.length}개` : `모두 ${records.length}개`;
-  $('rec-list').replaceChildren(...hits.map(row => {
+  const pages = Math.max(1, Math.ceil(hits.length / recView.size));
+  recView.page = Math.min(recView.page, pages); // 지워서 쪽이 줄어든 경우
+  if (pages > 1) $('rec-msg').textContent += ` · ${pages}쪽 중 ${recView.page}쪽`;
+  $('rec-tools').hidden = !records.length;
+  document.querySelectorAll('#rec-tools button').forEach(b =>
+    b.setAttribute('aria-pressed', b.dataset.size ? Number(b.dataset.size) === recView.size : b.dataset.shape === recView.shape));
+  $('rec-list').classList.toggle('grid', recView.shape === 'grid');
+  drawPages(pages);
+  $('rec-list').replaceChildren(...hits.slice((recView.page - 1) * recView.size, recView.page * recView.size).map(row => {
     const r = { name: row.name, job: row.job, y: row.year, m: row.month, d: row.day };
     const [sign, , , suit, rank] = SIGNS[signIndex(r.m, r.d)];
     const li = make('li');
@@ -832,7 +897,7 @@ function drawRecords() {
     return li;
   }));
 }
-$('find').addEventListener('input', drawRecords);
+$('find').addEventListener('input', () => { recView.page = 1; drawRecords(); });
 
 let editing = null;
 function openEdit(row) {
