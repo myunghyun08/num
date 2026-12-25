@@ -1,4 +1,8 @@
 # num
+wjwkd 
+tnfkr 
+djawk wjwkd fltmxm wlrdjq wlrdjqdlqfurzks 
+
 
 공감타로 수비학 탄생수 사이트. `index.html`을 GitHub Pages가 그대로 보여준다.
 
